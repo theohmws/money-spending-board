@@ -19,6 +19,32 @@ type TxForm = {
   date: string;
 };
 
+// Supabase's Data API caps every response at `max_rows` (1,000 by default)
+// without reporting an error, so a single `select('*')` silently drops the
+// oldest transactions once a user passes that many. Page with `range()`,
+// advancing by however many rows actually came back (so a server cap smaller
+// than TRANSACTIONS_PAGE_SIZE can't end the loop early), until a page is
+// empty. `id` breaks ties between same-date rows so pages never overlap.
+export const TRANSACTIONS_PAGE_SIZE = 1000;
+
+export const fetchAllTransactions = async (
+  client: BoardSupabaseClient
+): Promise<Transaction[] | null> => {
+  const rows: Transaction[] = [];
+  for (;;) {
+    // eslint-disable-next-line no-await-in-loop
+    const { data, error } = await client
+      .from('transactions')
+      .select('*')
+      .order('date', { ascending: false })
+      .order('id', { ascending: true })
+      .range(rows.length, rows.length + TRANSACTIONS_PAGE_SIZE - 1);
+    if (error || !data) return null;
+    if (data.length === 0) return rows;
+    rows.push(...(data as Transaction[]));
+  }
+};
+
 export const useTransactions = (
   clientRef: RefObject<BoardSupabaseClient | null>,
   userId: string | undefined,
@@ -40,13 +66,9 @@ export const useTransactions = (
   });
 
   const load = useCallback((client: BoardSupabaseClient) => {
-    client
-      .from('transactions')
-      .select('*')
-      .order('date', { ascending: false })
-      .then(({ data, error }) => {
-        if (!error && data) setTransactions(data as Transaction[]);
-      });
+    fetchAllTransactions(client).then((rows) => {
+      if (rows) setTransactions(rows);
+    });
   }, []);
 
   const clear = useCallback(() => setTransactions([]), []);

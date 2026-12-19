@@ -2,10 +2,19 @@ import { act, renderHook } from '@testing-library/react';
 
 import { I18N } from '@/utils/BoardConfig';
 
-import { useTransactions } from './useTransactions';
+import {
+  fetchAllTransactions,
+  TRANSACTIONS_PAGE_SIZE,
+  useTransactions,
+} from './useTransactions';
 
 const t = I18N.th;
 const locale = 'th-TH';
+
+const flushPromises = () =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
 
 const makeClient = () => {
   const insertSelect = jest.fn();
@@ -13,7 +22,9 @@ const makeClient = () => {
   const updateSelect = jest.fn();
   const updateEq = jest.fn(() => ({ select: updateSelect }));
   const deleteEq = jest.fn().mockResolvedValue({ error: null });
-  const selectOrder = jest.fn();
+  const selectRange = jest.fn().mockResolvedValue({ data: [], error: null });
+  const selectOrderById = jest.fn(() => ({ range: selectRange }));
+  const selectOrder = jest.fn(() => ({ order: selectOrderById }));
 
   const client = {
     from: jest.fn(() => ({
@@ -31,7 +42,7 @@ const makeClient = () => {
     updateSelect,
     updateEq,
     deleteEq,
-    selectOrder,
+    selectRange,
   };
 };
 
@@ -50,8 +61,8 @@ describe('useTransactions', () => {
   });
 
   it('should load transactions from the shared client', async () => {
-    const { client, selectOrder } = makeClient();
-    selectOrder.mockResolvedValue({
+    const { client, selectRange } = makeClient();
+    selectRange.mockResolvedValueOnce({
       data: [
         {
           id: '1',
@@ -71,7 +82,7 @@ describe('useTransactions', () => {
 
     await act(async () => {
       result.current.load(client as any);
-      await Promise.resolve();
+      await flushPromises();
     });
 
     expect(result.current.monthTx).toHaveLength(1);
@@ -177,9 +188,9 @@ describe('useTransactions', () => {
   });
 
   it('should delete a transaction via the shared client', async () => {
-    const { client, selectOrder } = makeClient();
+    const { client, selectRange } = makeClient();
     const today = new Date().toISOString().slice(0, 10);
-    selectOrder.mockResolvedValue({
+    selectRange.mockResolvedValueOnce({
       data: [
         {
           id: 'tx-1',
@@ -199,7 +210,7 @@ describe('useTransactions', () => {
 
     await act(async () => {
       result.current.load(client as any);
-      await Promise.resolve();
+      await flushPromises();
     });
     expect(result.current.monthTx).toHaveLength(1);
 
@@ -211,9 +222,9 @@ describe('useTransactions', () => {
   });
 
   it('should clear all transactions', async () => {
-    const { client, selectOrder } = makeClient();
+    const { client, selectRange } = makeClient();
     const today = new Date().toISOString().slice(0, 10);
-    selectOrder.mockResolvedValue({
+    selectRange.mockResolvedValueOnce({
       data: [
         {
           id: 'tx-1',
@@ -233,7 +244,7 @@ describe('useTransactions', () => {
 
     await act(async () => {
       result.current.load(client as any);
-      await Promise.resolve();
+      await flushPromises();
     });
     expect(result.current.monthTx).toHaveLength(1);
 
@@ -304,9 +315,9 @@ describe('useTransactions', () => {
   });
 
   it('should update (not insert) and replace the row in place when editing', async () => {
-    const { client, selectOrder, updateEq, updateSelect } = makeClient();
+    const { client, selectRange, updateEq, updateSelect } = makeClient();
     const today = new Date().toISOString().slice(0, 10);
-    selectOrder.mockResolvedValue({
+    selectRange.mockResolvedValueOnce({
       data: [
         {
           id: 'tx-1',
@@ -339,7 +350,7 @@ describe('useTransactions', () => {
 
     await act(async () => {
       result.current.load(client as any);
-      await Promise.resolve();
+      await flushPromises();
     });
 
     act(() => {
@@ -433,9 +444,9 @@ describe('useTransactions', () => {
   });
 
   it('should keep the transaction and surface an error when deleting fails', async () => {
-    const { client, selectOrder, deleteEq } = makeClient();
+    const { client, selectRange, deleteEq } = makeClient();
     const today = new Date().toISOString().slice(0, 10);
-    selectOrder.mockResolvedValue({
+    selectRange.mockResolvedValueOnce({
       data: [
         {
           id: 'tx-1',
@@ -456,7 +467,7 @@ describe('useTransactions', () => {
 
     await act(async () => {
       result.current.load(client as any);
-      await Promise.resolve();
+      await flushPromises();
     });
 
     await act(async () => {
@@ -575,5 +586,57 @@ describe('useTransactions', () => {
 
     expect(saveError).toBe('Failed to fetch');
     expect(result.current.monthTx).toHaveLength(0);
+  });
+});
+
+describe('fetchAllTransactions', () => {
+  const makeRows = (count: number, offset: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      id: `tx-${offset + i}`,
+      type: 'expense',
+      category: 'needs',
+      note: '',
+      amount: 1,
+      date: '2026-01-01',
+    }));
+
+  it('should page past the 1,000-row response cap', async () => {
+    const { client, selectRange } = makeClient();
+    selectRange
+      .mockResolvedValueOnce({
+        data: makeRows(TRANSACTIONS_PAGE_SIZE, 0),
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: makeRows(250, 1000), error: null });
+
+    const rows = await fetchAllTransactions(client as any);
+
+    expect(rows).toHaveLength(1250);
+    expect(selectRange.mock.calls).toEqual([
+      [0, 999],
+      [1000, 1999],
+      [1250, 2249],
+    ]);
+  });
+
+  it('should advance by rows received when the server caps pages lower', async () => {
+    const { client, selectRange } = makeClient();
+    selectRange
+      .mockResolvedValueOnce({ data: makeRows(500, 0), error: null })
+      .mockResolvedValueOnce({ data: makeRows(500, 500), error: null });
+
+    const rows = await fetchAllTransactions(client as any);
+
+    expect(rows).toHaveLength(1000);
+    expect(selectRange.mock.calls[1]).toEqual([500, 1499]);
+  });
+
+  it('should return null when any page fails', async () => {
+    const { client, selectRange } = makeClient();
+    selectRange
+      .mockResolvedValueOnce({ data: makeRows(1000, 0), error: null })
+      .mockResolvedValueOnce({ data: null, error: { message: 'boom' } });
+
+    await expect(fetchAllTransactions(client as any)).resolves.toBeNull();
   });
 });

@@ -34,13 +34,25 @@ const mockFrom = jest.fn((table: string) => {
       upsert: jest.fn().mockResolvedValue({ error: null }),
     };
   }
+  if (table !== 'transactions') {
+    return {
+      select: jest.fn(() => ({
+        order: jest.fn(() => Promise.resolve({ data: [], error: null })),
+      })),
+    };
+  }
   return {
     select: jest.fn(() => ({
-      order: jest
-        .fn()
-        .mockImplementation(() =>
-          Promise.resolve({ data: transactionRows, error: null })
-        ),
+      order: jest.fn(() => ({
+        order: jest.fn(() => ({
+          range: jest.fn((from: number, to: number) =>
+            Promise.resolve({
+              data: transactionRows.slice(from, to + 1),
+              error: null,
+            })
+          ),
+        })),
+      })),
     })),
   };
 });
