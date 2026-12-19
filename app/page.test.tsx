@@ -31,7 +31,15 @@ const mockFrom = jest.fn((table: string) => {
   }
   return {
     select: jest.fn(() => ({
-      order: jest.fn().mockResolvedValue({ data: [], error: null }),
+      // Awaitable for single-order queries (api_tokens); chainable for the
+      // paged transactions query (.order().order().range()).
+      order: jest.fn(() =>
+        Object.assign(Promise.resolve({ data: [], error: null }), {
+          order: jest.fn(() => ({
+            range: jest.fn().mockResolvedValue({ data: [], error: null }),
+          })),
+        })
+      ),
     })),
     insert: jest.fn(() => ({
       select: jest.fn().mockResolvedValue({ data: [], error: null }),
