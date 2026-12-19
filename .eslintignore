@@ -7,3 +7,6 @@ public/sw.js
 # extensions, Deno globals); their pure logic lives in sibling modules
 # that are linted/type-checked/tested normally.
 supabase/functions/*/index.ts
+# Vendored third-party bundle for the README launch video (minified gsap);
+# linting it takes minutes and stalled the CI Linter step.
+docs/media/launch-video/assets/
