@@ -1,3 +1,10 @@
+## [1.11.1](https://github.com/theohmws/money-spending-board/compare/v1.11.0...v1.11.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **transactions:** page through all rows past the 1,000-row API cap ([2456275](https://github.com/theohmws/money-spending-board/commit/245627512cc5637b8fc2ec3ebae33558ffbb1e73))
+
 ## [1.11.1](https://github.com/theohmws/money-spending-board/compare/v1.11.0...v1.11.1) (2026-11-24)
 
 
