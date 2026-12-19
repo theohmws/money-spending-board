@@ -1,0 +1,206 @@
+// Thai personal income tax (ภาษีเงินได้บุคคลธรรมดา) estimate for salaried
+// income (มาตรา 40(1)/(2)). Pure, no I/O. Rules change every tax year, so
+// every number lives in TAX_RULES keyed by Buddhist-era year — add a new
+// entry rather than editing an old one.
+
+export type TaxBracket = { upTo: number | null; rate: number };
+
+export type DeductionId =
+  | 'socialSecurity'
+  | 'lifeInsurance'
+  | 'healthInsurance'
+  | 'parentsHealthInsurance'
+  | 'pensionInsurance'
+  | 'providentFund'
+  | 'rmf'
+  | 'thaiEsg'
+  | 'nationalSavingsFund'
+  | 'homeLoanInterest'
+  | 'parents'
+  | 'children'
+  | 'spouse'
+  | 'solarRooftop'
+  | 'donation';
+
+export type TaxRules = {
+  year: number; // Buddhist era, e.g. 2569
+  brackets: TaxBracket[];
+  expenseRate: number;
+  expenseCap: number;
+  personalAllowance: number;
+  // Flat caps in baht. Percent-of-income caps are in `incomeRateCaps`.
+  caps: Partial<Record<DeductionId, number>>;
+  incomeRateCaps: Partial<Record<DeductionId, number>>;
+  lifeHealthCombinedCap: number;
+  retirementCombinedCap: number;
+  perParent: number;
+  perChild: number;
+  spouseAllowance: number;
+  donationRateOfNet: number;
+};
+
+const BRACKETS: TaxBracket[] = [
+  { upTo: 150_000, rate: 0 },
+  { upTo: 300_000, rate: 0.05 },
+  { upTo: 500_000, rate: 0.1 },
+  { upTo: 750_000, rate: 0.15 },
+  { upTo: 1_000_000, rate: 0.2 },
+  { upTo: 2_000_000, rate: 0.25 },
+  { upTo: 5_000_000, rate: 0.3 },
+  { upTo: null, rate: 0.35 },
+];
+
+export const TAX_RULES: Record<number, TaxRules> = {
+  2569: {
+    year: 2569,
+    brackets: BRACKETS,
+    expenseRate: 0.5,
+    expenseCap: 100_000,
+    personalAllowance: 60_000,
+    caps: {
+      // Sources disagree (9,000 vs 10,500 after the 17,500 wage-base rise);
+      // the user enters what they actually paid, this only clamps.
+      socialSecurity: 10_500,
+      lifeInsurance: 100_000,
+      healthInsurance: 25_000,
+      parentsHealthInsurance: 15_000,
+      pensionInsurance: 200_000,
+      providentFund: 500_000,
+      rmf: 500_000,
+      thaiEsg: 300_000,
+      nationalSavingsFund: 30_000,
+      homeLoanInterest: 100_000,
+      solarRooftop: 200_000,
+    },
+    incomeRateCaps: {
+      pensionInsurance: 0.15,
+      providentFund: 0.15,
+      rmf: 0.3,
+      thaiEsg: 0.3,
+    },
+    lifeHealthCombinedCap: 100_000,
+    retirementCombinedCap: 500_000,
+    perParent: 30_000,
+    perChild: 30_000,
+    spouseAllowance: 60_000,
+    donationRateOfNet: 0.1,
+  },
+};
+
+export type TaxInput = {
+  annualIncome: number;
+  // Amounts actually paid, in baht. For parents/children: head count.
+  deductions: Partial<Record<DeductionId, number>>;
+  hasNonEarningSpouse?: boolean;
+  withheld?: number;
+};
+
+export type TaxResult = {
+  income: number;
+  expense: number;
+  allowances: Record<DeductionId | 'personal', number>;
+  totalAllowances: number;
+  netIncome: number;
+  tax: number;
+  marginalRate: number;
+  effectiveRate: number;
+  refund: number; // positive = refund, negative = still owed
+};
+
+const clamp = (v: number | undefined, max: number) =>
+  Math.max(0, Math.min(v ?? 0, max));
+
+export const progressiveTax = (net: number, brackets: TaxBracket[]) => {
+  let tax = 0;
+  let lower = 0;
+  let marginalRate = 0;
+  brackets.forEach(({ upTo, rate }) => {
+    if (net <= lower) return;
+    const top = upTo === null ? net : Math.min(net, upTo);
+    tax += (top - lower) * rate;
+    marginalRate = rate;
+    lower = upTo ?? Infinity;
+  });
+  return { tax: Math.round(tax * 100) / 100, marginalRate };
+};
+
+export const calculateThaiTax = (
+  input: TaxInput,
+  rules: TaxRules
+): TaxResult => {
+  const income = Math.max(0, input.annualIncome);
+  const d = input.deductions;
+  const cap = (id: DeductionId) => {
+    const flat = rules.caps[id] ?? Infinity;
+    const rate = rules.incomeRateCaps[id];
+    return rate === undefined ? flat : Math.min(flat, income * rate);
+  };
+
+  const expense = Math.min(income * rules.expenseRate, rules.expenseCap);
+
+  const life = clamp(d.lifeInsurance, cap('lifeInsurance'));
+  const health = Math.min(
+    clamp(d.healthInsurance, cap('healthInsurance')),
+    rules.lifeHealthCombinedCap - life
+  );
+
+  // Retirement group shares one combined ceiling; fill in a fixed order.
+  let retirementLeft = rules.retirementCombinedCap;
+  const takeRetirement = (id: DeductionId) => {
+    const v = Math.min(clamp(d[id], cap(id)), retirementLeft);
+    retirementLeft -= v;
+    return v;
+  };
+  const providentFund = takeRetirement('providentFund');
+  const rmf = takeRetirement('rmf');
+  const pensionInsurance = takeRetirement('pensionInsurance');
+  const nationalSavingsFund = takeRetirement('nationalSavingsFund');
+
+  const allowances: TaxResult['allowances'] = {
+    personal: rules.personalAllowance,
+    spouse: input.hasNonEarningSpouse ? rules.spouseAllowance : 0,
+    parents: clamp(d.parents, 4) * rules.perParent,
+    children: Math.max(0, d.children ?? 0) * rules.perChild,
+    socialSecurity: clamp(d.socialSecurity, cap('socialSecurity')),
+    lifeInsurance: life,
+    healthInsurance: health,
+    parentsHealthInsurance: clamp(
+      d.parentsHealthInsurance,
+      cap('parentsHealthInsurance')
+    ),
+    pensionInsurance,
+    providentFund,
+    rmf,
+    nationalSavingsFund,
+    thaiEsg: clamp(d.thaiEsg, cap('thaiEsg')),
+    homeLoanInterest: clamp(d.homeLoanInterest, cap('homeLoanInterest')),
+    solarRooftop: clamp(d.solarRooftop, cap('solarRooftop')),
+    donation: 0,
+  };
+
+  const beforeDonation =
+    income - expense - Object.values(allowances).reduce((sum, v) => sum + v, 0);
+  allowances.donation = clamp(
+    d.donation,
+    Math.max(0, beforeDonation) * rules.donationRateOfNet
+  );
+
+  const totalAllowances = Object.values(allowances).reduce(
+    (sum, v) => sum + v,
+    0
+  );
+  const netIncome = Math.max(0, income - expense - totalAllowances);
+  const { tax, marginalRate } = progressiveTax(netIncome, rules.brackets);
+
+  return {
+    income,
+    expense,
+    allowances,
+    totalAllowances,
+    netIncome,
+    tax,
+    marginalRate,
+    effectiveRate: income > 0 ? tax / income : 0,
+    refund: (input.withheld ?? 0) - tax,
+  };
+};

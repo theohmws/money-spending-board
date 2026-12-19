@@ -1,0 +1,85 @@
+import { calculateThaiTax, progressiveTax, TAX_RULES } from '@/utils/thaiTax';
+
+const rules = TAX_RULES[2569]!;
+
+describe('progressiveTax', () => {
+  it('is zero up to 150,000', () => {
+    expect(progressiveTax(150_000, rules.brackets).tax).toBe(0);
+  });
+
+  it('sums each bracket', () => {
+    // 150k*5% + 200k*10% + 100k*15% = 7,500 + 20,000 + 15,000
+    expect(progressiveTax(600_000, rules.brackets)).toEqual({
+      tax: 42_500,
+      marginalRate: 0.15,
+    });
+  });
+
+  it('uses 35% above 5,000,000', () => {
+    expect(progressiveTax(6_000_000, rules.brackets).marginalRate).toBe(0.35);
+  });
+});
+
+describe('calculateThaiTax', () => {
+  it('handles a plain salary with only the automatic deductions', () => {
+    const r = calculateThaiTax(
+      { annualIncome: 600_000, deductions: {} },
+      rules
+    );
+    expect(r.expense).toBe(100_000);
+    expect(r.netIncome).toBe(440_000);
+    // 7,500 + 140k*10%
+    expect(r.tax).toBe(21_500);
+  });
+
+  it('caps RMF at 30% of income and the retirement group at 500k', () => {
+    const r = calculateThaiTax(
+      {
+        annualIncome: 3_000_000,
+        deductions: { providentFund: 450_000, rmf: 500_000 },
+      },
+      rules
+    );
+    expect(r.allowances.providentFund).toBe(450_000);
+    expect(r.allowances.rmf).toBe(50_000);
+  });
+
+  it('keeps life + health insurance within 100k combined', () => {
+    const r = calculateThaiTax(
+      {
+        annualIncome: 1_000_000,
+        deductions: { lifeInsurance: 90_000, healthInsurance: 25_000 },
+      },
+      rules
+    );
+    expect(r.allowances.lifeInsurance + r.allowances.healthInsurance).toBe(
+      100_000
+    );
+  });
+
+  it('limits donations to 10% of income after other deductions', () => {
+    const r = calculateThaiTax(
+      { annualIncome: 400_000, deductions: { donation: 100_000 } },
+      rules
+    );
+    // 400k - 100k expense - 60k personal = 240k -> 24k
+    expect(r.allowances.donation).toBe(24_000);
+  });
+
+  it('reports refund vs tax owed from withholding', () => {
+    const r = calculateThaiTax(
+      { annualIncome: 600_000, deductions: {}, withheld: 25_000 },
+      rules
+    );
+    expect(r.refund).toBe(3_500);
+  });
+
+  it('never goes below zero', () => {
+    const r = calculateThaiTax(
+      { annualIncome: 100_000, deductions: {} },
+      rules
+    );
+    expect(r.netIncome).toBe(0);
+    expect(r.tax).toBe(0);
+  });
+});
