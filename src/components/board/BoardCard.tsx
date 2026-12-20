@@ -286,6 +286,8 @@ export const BoardCard = () => {
         openCategorySettings={board.openCategorySettings}
         openImportSettings={board.openImportSettings}
         openApiTokens={board.openApiTokens}
+        canExportCsv={board.canExportCsv}
+        exportCsv={board.exportCsv}
         profileRatioLabel={board.profileRatioLabel}
         userEmail={board.userEmail}
         theme={board.theme}

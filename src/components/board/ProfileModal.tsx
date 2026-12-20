@@ -32,6 +32,8 @@ type Props = Pick<
   | 'openCategorySettings'
   | 'openImportSettings'
   | 'openApiTokens'
+  | 'canExportCsv'
+  | 'exportCsv'
   | 'profileRatioLabel'
   | 'userEmail'
   | 'theme'
@@ -85,6 +87,8 @@ export const ProfileModal = ({
   openCategorySettings,
   openImportSettings,
   openApiTokens,
+  canExportCsv,
+  exportCsv,
   profileRatioLabel,
   userEmail,
   theme,
@@ -196,6 +200,20 @@ export const ProfileModal = ({
           action={
             <Button variant="ghost" size="sm" onClick={openApiTokens}>
               {t.edit}
+            </Button>
+          }
+        />
+        <SettingRow
+          title={t.exportCsvEntryLabel}
+          description={canExportCsv ? t.exportCsvEntryDesc : t.exportCsvEmpty}
+          action={
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={exportCsv}
+              disabled={!canExportCsv}
+            >
+              {t.exportCsvBtn}
             </Button>
           }
         />
