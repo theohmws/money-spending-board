@@ -40,6 +40,7 @@ import {
   slipShortcutUrl,
   todayStr,
 } from '@/utils/boardHelpers';
+import { buildTransactionsCsv, csvFileName } from '@/utils/transactionsCsv';
 
 // Only `needs` gets an explicit placement (spanning both columns of row 1,
 // full-width); savings/wants are left to grid auto-flow, which places them
@@ -365,6 +366,43 @@ export const useSpendingBoard = () => {
     setShowApiTokens(false);
     dismissRevealedToken();
   }, [dismissRevealedToken]);
+
+  // Every transaction (not just the selected month), labelled in the current
+  // language. Built and downloaded entirely in the browser.
+  const canExportCsv = transactions.length > 0;
+  const exportCsv = useCallback(() => {
+    if (transactions.length === 0) return;
+    const csv = buildTransactionsCsv(transactions, {
+      headers: {
+        date: t.csvHeaderDate,
+        type: t.csvHeaderType,
+        category: t.category,
+        note: t.note,
+        amount: t.amount,
+        source: t.csvHeaderSource,
+        needsReview: t.csvHeaderNeedsReview,
+      },
+      types: { expense: t.expense, income: t.income, transfer: t.transfer },
+      categories: {
+        needs: CAT_NAMES.needs[lang],
+        savings: CAT_NAMES.savings[lang],
+        wants: CAT_NAMES.wants[lang],
+      },
+      yes: t.csvYes,
+      no: t.csvNo,
+    });
+    const url = URL.createObjectURL(
+      new Blob([csv], { type: 'text/csv;charset=utf-8' })
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = csvFileName(todayStr());
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    // Safari can still be reading the blob right after click().
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, [transactions, t, lang]);
 
   const startImport = useCallback(() => {
     closeProfile();
@@ -860,6 +898,8 @@ export const useSpendingBoard = () => {
 
     showApiTokens,
     openApiTokens,
+    canExportCsv,
+    exportCsv,
     closeApiTokens,
     apiTokenRows,
     newTokenName,

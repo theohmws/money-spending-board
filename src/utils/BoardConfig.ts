@@ -322,6 +322,16 @@ export type I18nDict = {
   categoryMetaSaveError: string;
   apiTokensEntryLabel: string;
   apiTokensEntryDesc: string;
+  exportCsvEntryLabel: string;
+  exportCsvEntryDesc: string;
+  exportCsvBtn: string;
+  exportCsvEmpty: string;
+  csvHeaderDate: string;
+  csvHeaderType: string;
+  csvHeaderSource: string;
+  csvHeaderNeedsReview: string;
+  csvYes: string;
+  csvNo: string;
   apiTokensTitle: string;
   apiTokensDesc: string;
   apiEndpointLabel: string;
@@ -546,6 +556,17 @@ export const I18N: Record<Lang, I18nDict> = {
     categoryMetaSaveError: 'บันทึกหมวดหมู่ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
     apiTokensEntryLabel: 'iOS Shortcuts / API',
     apiTokensEntryDesc: 'โทเคนสำหรับเพิ่มหรือแก้ไขรายการจากคำสั่งลัด',
+    exportCsvEntryLabel: 'ส่งออกเป็น CSV',
+    exportCsvEntryDesc:
+      'ดาวน์โหลดทุกรายการ เปิดใน Excel หรือ Google Sheets ได้',
+    exportCsvBtn: 'ดาวน์โหลด',
+    exportCsvEmpty: 'ยังไม่มีรายการให้ส่งออก',
+    csvHeaderDate: 'วันที่',
+    csvHeaderType: 'ประเภท',
+    csvHeaderSource: 'ที่มา',
+    csvHeaderNeedsReview: 'รอตรวจสอบ',
+    csvYes: 'ใช่',
+    csvNo: 'ไม่',
     apiTokensTitle: 'iOS Shortcuts / API',
     apiTokensDesc:
       'สร้างโทเคนเพื่อให้คำสั่งลัด (Shortcuts) บน iPhone เพิ่มหรือแก้ไขรายการได้โดยไม่ต้องเปิดแอป เก็บโทเคนเป็นความลับ — ใครมีโทเคนก็เขียนรายการในบอร์ดของคุณได้',
@@ -776,6 +797,17 @@ export const I18N: Record<Lang, I18nDict> = {
     apiTokensEntryLabel: 'iOS Shortcuts / API',
     apiTokensEntryDesc:
       'Tokens for adding or editing transactions from Shortcuts',
+    exportCsvEntryLabel: 'Export to CSV',
+    exportCsvEntryDesc:
+      'Download every transaction to open in Excel or Google Sheets',
+    exportCsvBtn: 'Download',
+    exportCsvEmpty: 'No transactions to export yet',
+    csvHeaderDate: 'Date',
+    csvHeaderType: 'Type',
+    csvHeaderSource: 'Source',
+    csvHeaderNeedsReview: 'Needs review',
+    csvYes: 'Yes',
+    csvNo: 'No',
     apiTokensTitle: 'iOS Shortcuts / API',
     apiTokensDesc:
       'Create a token so an iPhone Shortcut can add or edit transactions without opening the app. Keep it secret — anyone with the token can write to your board.',
