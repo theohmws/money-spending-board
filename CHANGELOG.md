@@ -1,3 +1,10 @@
+# [1.13.0](https://github.com/theohmws/money-spending-board/compare/v1.12.0...v1.13.0) (2026-12-20)
+
+
+### Features
+
+* **export:** download all transactions as a CSV file ([a297cd9](https://github.com/theohmws/money-spending-board/commit/a297cd9aa08e57f783cce76152d365ac8c5106ff))
+
 # [1.12.0](https://github.com/theohmws/money-spending-board/compare/v1.11.1...v1.12.0) (2026-12-20)
 
 
