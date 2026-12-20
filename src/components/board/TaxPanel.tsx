@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Input, NativeSelect } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { MoneyInput } from '@/components/ui/money-input';
 import { Switch } from '@/components/ui/switch';
 import type { useTaxPlanner } from '@/hooks/useTaxPlanner';
 import { cn } from '@/utils/cn';
@@ -162,22 +163,20 @@ export const TaxPanel = ({
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="tax-income-override">{tt.incomeOverride}</Label>
-            <Input
+            <MoneyInput
               id="tax-income-override"
-              inputMode="decimal"
               placeholder={tt.incomeOverrideHint}
               value={incomeOverride}
-              onChange={(e) => onIncomeOverrideChange(e.target.value)}
+              onValueChange={onIncomeOverrideChange}
             />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="tax-withheld">{tt.withheldLabel}</Label>
-            <Input
+            <MoneyInput
               id="tax-withheld"
-              inputMode="decimal"
               placeholder="0"
               value={withheld}
-              onChange={(e) => onWithheldChange(e.target.value)}
+              onValueChange={onWithheldChange}
             />
             <span className="text-xs text-muted-foreground">
               {tt.withheldHint}
@@ -206,14 +205,25 @@ export const TaxPanel = ({
             <div key={row.id} className="flex flex-col gap-1.5">
               <Label htmlFor={`tax-${row.id}`}>{row.label}</Label>
               <div className="flex items-center gap-2">
-                <Input
-                  id={`tax-${row.id}`}
-                  inputMode={row.kind === 'count' ? 'numeric' : 'decimal'}
-                  placeholder="0"
-                  value={row.value}
-                  onChange={(e) => row.onChange(e.target.value)}
-                  className={row.kind === 'count' ? 'w-20' : undefined}
-                />
+                {row.kind === 'count' ? (
+                  <Input
+                    id={`tax-${row.id}`}
+                    inputMode="numeric"
+                    placeholder="0"
+                    value={row.value}
+                    onChange={(e) =>
+                      row.onChange(e.target.value.replace(/\D/g, ''))
+                    }
+                    className="w-20"
+                  />
+                ) : (
+                  <MoneyInput
+                    id={`tax-${row.id}`}
+                    placeholder="0"
+                    value={row.value}
+                    onValueChange={row.onChange}
+                  />
+                )}
                 {row.kind === 'count' && (
                   <span className="text-sm text-muted-foreground">
                     {tt.people}
