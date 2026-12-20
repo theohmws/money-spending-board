@@ -1,4 +1,5 @@
-import { Info } from 'lucide-react';
+import { FileUp, Info } from 'lucide-react';
+import { useRef } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -53,169 +54,203 @@ export const TaxPanel = ({
   onWithheldChange,
   deductionRows,
   summary,
+  importTaxForm,
+  importState,
+  importMessages,
   saveTax,
   saveState,
   isOnline,
-}: Props) => (
-  <section className="flex flex-col gap-4">
-    <div className="flex items-center justify-between gap-3">
-      <h2 className="text-base font-semibold">{tt.title}</h2>
-      <NativeSelect
-        value={taxYear}
-        onChange={(e) => setTaxYear(Number(e.target.value))}
-        aria-label={tt.yearLabel}
-        className="h-9 w-auto py-0 leading-normal"
+}: Props) => {
+  const fileRef = useRef<HTMLInputElement>(null);
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">{tt.title}</h2>
+        <NativeSelect
+          value={taxYear}
+          onChange={(e) => setTaxYear(Number(e.target.value))}
+          aria-label={tt.yearLabel}
+          className="h-9 w-auto py-0 leading-normal"
+        >
+          {yearOptions.map((year) => (
+            <option key={year} value={year}>
+              {tt.yearLabel} {year}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+
+      <input
+        ref={fileRef}
+        type="file"
+        accept="application/pdf"
+        className="hidden"
+        aria-label={tt.importButton}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (file) importTaxForm(file);
+        }}
+      />
+      <Button
+        variant="outline"
+        onClick={() => fileRef.current?.click()}
+        disabled={importState === 'reading'}
       >
-        {yearOptions.map((year) => (
-          <option key={year} value={year}>
-            {tt.yearLabel} {year}
-          </option>
-        ))}
-      </NativeSelect>
-    </div>
+        <FileUp />
+        {importState === 'reading' ? tt.importReading : tt.importButton}
+      </Button>
+      {importMessages.length > 0 && (
+        <Alert variant={importState === 'error' ? 'destructive' : 'default'}>
+          {importMessages.map((m) => (
+            <div key={m}>{m}</div>
+          ))}
+        </Alert>
+      )}
 
-    {rulesFallbackNote && <Alert>{rulesFallbackNote}</Alert>}
+      {rulesFallbackNote && <Alert>{rulesFallbackNote}</Alert>}
 
-    {/* Summary: the answer first. */}
-    <Card>
-      <CardContent className="flex flex-col gap-1">
-        <div className="text-sm text-muted-foreground">{tt.tax}</div>
-        <div className="text-3xl font-semibold tabular-nums">
-          {summary.taxLabel}
-        </div>
-        <div className="text-sm text-muted-foreground">
-          {summary.bracketLabel} · {summary.effectiveRateLabel}
-        </div>
-        {summary.showRefund && (
-          <div
-            className={cn(
-              'mt-2 rounded-lg px-3 py-2 text-sm font-medium',
-              summary.refundKind === 'owe'
-                ? 'bg-destructive/10 text-destructive'
-                : 'bg-primary/10 text-primary'
-            )}
-          >
-            {summary.refundKind === 'refund' && tt.refund}
-            {summary.refundKind === 'owe' && tt.owe}
-            {summary.refundKind === 'even' && tt.even}
-            {summary.refundKind !== 'even' && ` ${summary.refundLabel}`}
+      {/* Summary: the answer first. */}
+      <Card>
+        <CardContent className="flex flex-col gap-1">
+          <div className="text-sm text-muted-foreground">{tt.tax}</div>
+          <div className="text-3xl font-semibold tabular-nums">
+            {summary.taxLabel}
           </div>
-        )}
-        <div className="mt-3 flex flex-col gap-1.5 border-t pt-3">
-          <Row label={tt.incomeTitle} value={summary.incomeLabel} />
-          <Row label={tt.expense} value={`− ${summary.expenseLabel}`} />
-          <Row
-            label={tt.totalAllowances}
-            value={`− ${summary.totalAllowancesLabel}`}
-          />
-          <Row label={tt.netIncome} value={summary.netIncomeLabel} strong />
-        </div>
-      </CardContent>
-    </Card>
+          <div className="text-sm text-muted-foreground">
+            {summary.bracketLabel} · {summary.effectiveRateLabel}
+          </div>
+          {summary.showRefund && (
+            <div
+              className={cn(
+                'mt-2 rounded-lg px-3 py-2 text-sm font-medium',
+                summary.refundKind === 'owe'
+                  ? 'bg-destructive/10 text-destructive'
+                  : 'bg-primary/10 text-primary'
+              )}
+            >
+              {summary.refundKind === 'refund' && tt.refund}
+              {summary.refundKind === 'owe' && tt.owe}
+              {summary.refundKind === 'even' && tt.even}
+              {summary.refundKind !== 'even' && ` ${summary.refundLabel}`}
+            </div>
+          )}
+          <div className="mt-3 flex flex-col gap-1.5 border-t pt-3">
+            <Row label={tt.incomeTitle} value={summary.incomeLabel} />
+            <Row label={tt.expense} value={`− ${summary.expenseLabel}`} />
+            <Row
+              label={tt.totalAllowances}
+              value={`− ${summary.totalAllowancesLabel}`}
+            />
+            <Row label={tt.netIncome} value={summary.netIncomeLabel} strong />
+          </div>
+        </CardContent>
+      </Card>
 
-    {/* Income + withholding */}
-    <Card>
-      <CardHeader>
-        <CardTitle>{tt.incomeTitle}</CardTitle>
-        <CardDescription>
-          {tt.incomeFromBoard}: {autoIncomeLabel}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="tax-income-override">{tt.incomeOverride}</Label>
-          <Input
-            id="tax-income-override"
-            inputMode="decimal"
-            placeholder={tt.incomeOverrideHint}
-            value={incomeOverride}
-            onChange={(e) => onIncomeOverrideChange(e.target.value)}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="tax-withheld">{tt.withheldLabel}</Label>
-          <Input
-            id="tax-withheld"
-            inputMode="decimal"
-            placeholder="0"
-            value={withheld}
-            onChange={(e) => onWithheldChange(e.target.value)}
-          />
-          <span className="text-xs text-muted-foreground">
-            {tt.withheldHint}
-          </span>
-        </div>
-      </CardContent>
-    </Card>
+      {/* Income + withholding */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{tt.incomeTitle}</CardTitle>
+          <CardDescription>
+            {tt.incomeFromBoard}: {autoIncomeLabel}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="tax-income-override">{tt.incomeOverride}</Label>
+            <Input
+              id="tax-income-override"
+              inputMode="decimal"
+              placeholder={tt.incomeOverrideHint}
+              value={incomeOverride}
+              onChange={(e) => onIncomeOverrideChange(e.target.value)}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="tax-withheld">{tt.withheldLabel}</Label>
+            <Input
+              id="tax-withheld"
+              inputMode="decimal"
+              placeholder="0"
+              value={withheld}
+              onChange={(e) => onWithheldChange(e.target.value)}
+            />
+            <span className="text-xs text-muted-foreground">
+              {tt.withheldHint}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
 
-    {/* Deductions + room left */}
-    <Card>
-      <CardHeader>
-        <CardTitle>{tt.deductionsTitle}</CardTitle>
-        <CardDescription>{tt.deductionsDesc}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <Row label={tt.personal} value={summary.personalLabel} />
-        <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="tax-spouse">{tt.spouse}</Label>
-          <Switch
-            id="tax-spouse"
-            checked={hasNonEarningSpouse}
-            onCheckedChange={(checked) => onSpouseChange(checked)}
-          />
-        </div>
-        {deductionRows.map((row) => (
-          <div key={row.id} className="flex flex-col gap-1.5">
-            <Label htmlFor={`tax-${row.id}`}>{row.label}</Label>
-            <div className="flex items-center gap-2">
-              <Input
-                id={`tax-${row.id}`}
-                inputMode={row.kind === 'count' ? 'numeric' : 'decimal'}
-                placeholder="0"
-                value={row.value}
-                onChange={(e) => row.onChange(e.target.value)}
-                className={row.kind === 'count' ? 'w-20' : undefined}
-              />
-              {row.kind === 'count' && (
-                <span className="text-sm text-muted-foreground">
-                  {tt.people}
+      {/* Deductions + room left */}
+      <Card>
+        <CardHeader>
+          <CardTitle>{tt.deductionsTitle}</CardTitle>
+          <CardDescription>{tt.deductionsDesc}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <Row label={tt.personal} value={summary.personalLabel} />
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor="tax-spouse">{tt.spouse}</Label>
+            <Switch
+              id="tax-spouse"
+              checked={hasNonEarningSpouse}
+              onCheckedChange={(checked) => onSpouseChange(checked)}
+            />
+          </div>
+          {deductionRows.map((row) => (
+            <div key={row.id} className="flex flex-col gap-1.5">
+              <Label htmlFor={`tax-${row.id}`}>{row.label}</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id={`tax-${row.id}`}
+                  inputMode={row.kind === 'count' ? 'numeric' : 'decimal'}
+                  placeholder="0"
+                  value={row.value}
+                  onChange={(e) => row.onChange(e.target.value)}
+                  className={row.kind === 'count' ? 'w-20' : undefined}
+                />
+                {row.kind === 'count' && (
+                  <span className="text-sm text-muted-foreground">
+                    {tt.people}
+                  </span>
+                )}
+              </div>
+              {row.roomLabel !== null && (
+                <span
+                  className={cn(
+                    'text-xs tabular-nums',
+                    row.isFull ? 'text-primary' : 'text-muted-foreground'
+                  )}
+                >
+                  {row.isFull ? tt.full : `${tt.roomLeft} ${row.roomLabel}`}
                 </span>
               )}
             </div>
-            {row.roomLabel !== null && (
-              <span
-                className={cn(
-                  'text-xs tabular-nums',
-                  row.isFull ? 'text-primary' : 'text-muted-foreground'
-                )}
-              >
-                {row.isFull ? tt.full : `${tt.roomLeft} ${row.roomLabel}`}
-              </span>
-            )}
-          </div>
-        ))}
-      </CardContent>
-    </Card>
+          ))}
+        </CardContent>
+      </Card>
 
-    <div className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
-      <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-      <span>{tt.disclaimer}</span>
-    </div>
+      <div className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+        <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+        <span>{tt.disclaimer}</span>
+      </div>
 
-    <div className="flex items-center gap-3">
-      <Button
-        onClick={saveTax}
-        disabled={!isOnline || saveState === 'saving'}
-        className="flex-1"
-      >
-        {saveState === 'saving' ? tt.saving : tt.save}
-      </Button>
-      {saveState === 'saved' && (
-        <span className="text-sm text-primary">{tt.saved}</span>
-      )}
-      {saveState === 'error' && (
-        <span className="text-sm text-destructive">{tt.saveError}</span>
-      )}
-    </div>
-  </section>
-);
+      <div className="flex items-center gap-3">
+        <Button
+          onClick={saveTax}
+          disabled={!isOnline || saveState === 'saving'}
+          className="flex-1"
+        >
+          {saveState === 'saving' ? tt.saving : tt.save}
+        </Button>
+        {saveState === 'saved' && (
+          <span className="text-sm text-primary">{tt.saved}</span>
+        )}
+        {saveState === 'error' && (
+          <span className="text-sm text-destructive">{tt.saveError}</span>
+        )}
+      </div>
+    </section>
+  );
+};

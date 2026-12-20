@@ -59,6 +59,14 @@ export type TaxDict = {
   saving: string;
   saved: string;
   saveError: string;
+  importButton: string;
+  importReading: string;
+  importDone: (form: string, year: number) => string;
+  importTaxOnForm: (amount: string) => string;
+  importUnsupported: (items: string) => string;
+  importNotForm: string;
+  importPassword: string;
+  importError: string;
   deductions: Record<Exclude<DeductionId, 'spouse'>, string>;
 };
 
@@ -98,6 +106,16 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     saving: 'กำลังบันทึก…',
     saved: 'บันทึกแล้ว',
     saveError: 'บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+    importButton: 'นำเข้าจาก ภ.ง.ด.90/91 (PDF)',
+    importReading: 'กำลังอ่านไฟล์…',
+    importDone: (form, year) =>
+      `นำเข้าข้อมูลจาก ภ.ง.ด.${form} ปีภาษี ${year} แล้ว ตรวจตัวเลขแล้วกดบันทึก`,
+    importTaxOnForm: (amount) => `ภาษีตามแบบที่ยื่น: ${amount}`,
+    importUnsupported: (items) => `รายการที่ยังไม่รองรับ ต้องเช็คเอง: ${items}`,
+    importNotForm:
+      'ไฟล์นี้ไม่ใช่ ภ.ง.ด.90/91 จากระบบยื่นภาษีออนไลน์ของกรมสรรพากร',
+    importPassword: 'ไฟล์นี้มีรหัสผ่าน กรุณาใช้ไฟล์ที่ไม่มีรหัสผ่าน',
+    importError: 'อ่านไฟล์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
     deductions: {
       socialSecurity: 'ประกันสังคม',
       providentFund: 'กองทุนสำรองเลี้ยงชีพ / กบข.',
@@ -154,6 +172,16 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     saving: 'Saving…',
     saved: 'Saved',
     saveError: 'Could not save. Please try again.',
+    importButton: 'Import from PND 90/91 (PDF)',
+    importReading: 'Reading file…',
+    importDone: (form, year) =>
+      `Imported PND ${form} for tax year ${year}. Check the numbers, then save.`,
+    importTaxOnForm: (amount) => `Tax on the filed form: ${amount}`,
+    importUnsupported: (items) => `Not supported yet, check by hand: ${items}`,
+    importNotForm:
+      "This isn't a PND 90/91 from the Revenue Department's e-filing site.",
+    importPassword: 'This file has a password. Please use one without.',
+    importError: 'Could not read the file. Please try again.',
     deductions: {
       socialSecurity: 'Social security',
       providentFund: 'Provident fund / GPF',
