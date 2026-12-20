@@ -1,3 +1,12 @@
+# [1.12.0](https://github.com/theohmws/money-spending-board/compare/v1.11.1...v1.12.0) (2026-12-20)
+
+
+### Features
+
+* **tax:** add tax-year 2567 and 2568 rules ([7679052](https://github.com/theohmws/money-spending-board/commit/767905291e61e191f91d3cabbda0d4b5987a77b7))
+* **tax:** add Thai personal income tax calculator for tax year 2569 ([092fb18](https://github.com/theohmws/money-spending-board/commit/092fb18e221c97da1122eef6ef449fe5bd76a1ec))
+* **tax:** add Thai personal income tax tab ([551c3dc](https://github.com/theohmws/money-spending-board/commit/551c3dce48801f7f5fd061d329cb321edd3280a2))
+
 ## [1.11.1](https://github.com/theohmws/money-spending-board/compare/v1.11.0...v1.11.1) (2026-12-19)
 
 
