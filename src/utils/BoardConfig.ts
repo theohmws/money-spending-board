@@ -261,6 +261,7 @@ export type I18nDict = {
   authDividerOr: string;
   overviewTab: string;
   graphTab: string;
+  taxTab: string;
   trendTab: string;
   compareTab: string;
   chartThisMonth: string;
@@ -479,6 +480,7 @@ export const I18N: Record<Lang, I18nDict> = {
     authFailed: 'การเข้าสู่ระบบล้มเหลว',
     overviewTab: 'ภาพรวม',
     graphTab: 'กราฟ',
+    taxTab: 'ภาษี',
     trendTab: 'แนวโน้ม',
     compareTab: 'เปรียบเทียบ',
     chartThisMonth: 'เดือนนี้',
@@ -706,6 +708,7 @@ export const I18N: Record<Lang, I18nDict> = {
     authDividerOr: 'or',
     overviewTab: 'Overview',
     graphTab: 'Graph',
+    taxTab: 'Tax',
     trendTab: 'Trend',
     compareTab: 'Compare',
     chartThisMonth: 'This month',

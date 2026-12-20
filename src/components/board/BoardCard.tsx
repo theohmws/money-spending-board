@@ -21,6 +21,7 @@ import { ImportSettingsModal } from './ImportSettingsModal';
 import { LandingPage } from './LandingPage';
 import { ProfileModal } from './ProfileModal';
 import { RatioModal } from './RatioModal';
+import { TaxPanel } from './TaxPanel';
 import { TransactionList } from './TransactionList';
 import { TrendChart } from './TrendChart';
 
@@ -195,6 +196,10 @@ export const BoardCard = () => {
                     />
                   )}
                 </>
+              )}
+
+              {board.activeTab === 'tax' && (
+                <TaxPanel {...board.tax} isOnline={board.isOnline} />
               )}
             </main>
 

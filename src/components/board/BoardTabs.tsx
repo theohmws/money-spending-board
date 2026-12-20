@@ -21,6 +21,7 @@ export const BoardTabs = ({
       <TabsList variant="default">
         <TabsTrigger value="overview">{t.overviewTab}</TabsTrigger>
         <TabsTrigger value="graph">{t.graphTab}</TabsTrigger>
+        <TabsTrigger value="tax">{t.taxTab}</TabsTrigger>
       </TabsList>
     </Tabs>
 
