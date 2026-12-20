@@ -59,6 +59,8 @@ export type TaxDict = {
   saving: string;
   saved: string;
   saveError: string;
+  clearYear: string;
+  discardChanges: string;
   importButton: string;
   importReading: string;
   importDone: (form: string, year: number) => string;
@@ -106,6 +108,8 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     saving: 'กำลังบันทึก…',
     saved: 'บันทึกแล้ว',
     saveError: 'บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+    clearYear: 'ล้างข้อมูลปีนี้',
+    discardChanges: 'ยกเลิกการแก้ไข',
     importButton: 'นำเข้าจาก ภ.ง.ด.90/91 (PDF)',
     importReading: 'กำลังอ่านไฟล์…',
     importDone: (form, year) =>
@@ -172,6 +176,8 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     saving: 'Saving…',
     saved: 'Saved',
     saveError: 'Could not save. Please try again.',
+    clearYear: 'Clear this year',
+    discardChanges: 'Discard changes',
     importButton: 'Import from PND 90/91 (PDF)',
     importReading: 'Reading file…',
     importDone: (form, year) =>

@@ -54,6 +54,10 @@ export const TaxPanel = ({
   onWithheldChange,
   deductionRows,
   summary,
+  clearYear,
+  discardChanges,
+  isDirty,
+  isEmpty,
   importTaxForm,
   importState,
   importMessages,
@@ -251,6 +255,27 @@ export const TaxPanel = ({
           <span className="text-sm text-destructive">{tt.saveError}</span>
         )}
       </div>
+      {(isDirty || !isEmpty) && (
+        <div className="flex items-center justify-between gap-3">
+          {isDirty ? (
+            <Button variant="ghost" size="sm" onClick={discardChanges}>
+              {tt.discardChanges}
+            </Button>
+          ) : (
+            <span />
+          )}
+          {!isEmpty && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearYear}
+              className="text-destructive"
+            >
+              {tt.clearYear}
+            </Button>
+          )}
+        </div>
+      )}
     </section>
   );
 };

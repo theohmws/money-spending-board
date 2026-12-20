@@ -272,6 +272,33 @@ export const useTaxPlanner = (
     [tt]
   );
 
+  // Empties this year's form; like any edit, it only sticks once saved.
+  const clearYear = useCallback(() => {
+    setForm(EMPTY_FORM);
+    setSaveState('idle');
+    setImportState('idle');
+    setImportMessages([]);
+  }, []);
+
+  // Back to what's saved for this year (undoes edits and an import).
+  const discardChanges = useCallback(() => {
+    setForm(toForm(taxData[String(taxYearRef.current)]));
+    setSaveState('idle');
+    setImportState('idle');
+    setImportMessages([]);
+  }, [taxData]);
+
+  const isDirty = useMemo(
+    () =>
+      JSON.stringify(data) !==
+      JSON.stringify(toData(toForm(taxData[String(taxYear)]))),
+    [data, taxData, taxYear]
+  );
+  const isEmpty = useMemo(
+    () => JSON.stringify(data) === JSON.stringify(toData(EMPTY_FORM)),
+    [data]
+  );
+
   const saveTax = useCallback(async () => {
     const client = clientRef.current;
     if (!client || !userId) return;
@@ -320,6 +347,10 @@ export const useTaxPlanner = (
       refundKind,
       refundLabel: fmtMoney(Math.abs(result.refund)),
     },
+    clearYear,
+    discardChanges,
+    isDirty,
+    isEmpty,
     importTaxForm,
     importState,
     importMessages,

@@ -173,4 +173,32 @@ describe('useTaxPlanner', () => {
       'ไฟล์นี้มีรหัสผ่าน กรุณาใช้ไฟล์ที่ไม่มีรหัสผ่าน',
     ]);
   });
+
+  it('clears the year and can discard back to what is saved', async () => {
+    const saved = {
+      '2569': {
+        deductions: { rmf: 10_000 },
+        withheld: 500,
+        hasNonEarningSpouse: false,
+        incomeOverride: null,
+      },
+    };
+    const { client } = makeClient(saved);
+    const { result } = render(client);
+    await act(async () => {
+      result.current.load(client as any);
+      await Promise.resolve();
+    });
+    expect(result.current.isDirty).toBe(false);
+    expect(result.current.isEmpty).toBe(false);
+
+    act(() => result.current.clearYear());
+    expect(result.current.isEmpty).toBe(true);
+    expect(result.current.isDirty).toBe(true);
+    expect(result.current.withheld).toBe('');
+
+    act(() => result.current.discardChanges());
+    expect(result.current.isDirty).toBe(false);
+    expect(result.current.withheld).toBe('500');
+  });
 });
