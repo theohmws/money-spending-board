@@ -1,4 +1,9 @@
-import { calculateThaiTax, progressiveTax, TAX_RULES } from '@/utils/thaiTax';
+import {
+  calculateThaiTax,
+  progressiveTax,
+  roomLeft,
+  TAX_RULES,
+} from '@/utils/thaiTax';
 
 const rules = TAX_RULES[2569]!;
 
@@ -81,5 +86,37 @@ describe('calculateThaiTax', () => {
     );
     expect(r.netIncome).toBe(0);
     expect(r.tax).toBe(0);
+  });
+});
+
+describe('roomLeft', () => {
+  it('shows what can still be bought before hitting the cap', () => {
+    const r = calculateThaiTax(
+      { annualIncome: 1_000_000, deductions: { rmf: 100_000 } },
+      rules
+    );
+    // RMF cap = 30% of 1M = 300k
+    expect(roomLeft('rmf', r, rules)).toBe(200_000);
+  });
+
+  it('respects the shared 500k retirement ceiling', () => {
+    const r = calculateThaiTax(
+      { annualIncome: 3_000_000, deductions: { providentFund: 450_000 } },
+      rules
+    );
+    expect(roomLeft('rmf', r, rules)).toBe(50_000);
+  });
+
+  it('respects the shared life + health ceiling', () => {
+    const r = calculateThaiTax(
+      { annualIncome: 1_000_000, deductions: { lifeInsurance: 90_000 } },
+      rules
+    );
+    expect(roomLeft('healthInsurance', r, rules)).toBe(10_000);
+  });
+
+  it('has no cap for head-count allowances', () => {
+    const r = calculateThaiTax({ annualIncome: 1, deductions: {} }, rules);
+    expect(roomLeft('children', r, rules)).toBeNull();
   });
 });

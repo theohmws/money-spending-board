@@ -105,10 +105,54 @@ export type TaxResult = {
   marginalRate: number;
   effectiveRate: number;
   refund: number; // positive = refund, negative = still owed
+  donationCap: number;
+  retirementLeft: number;
 };
 
 const clamp = (v: number | undefined, max: number) =>
   Math.max(0, Math.min(v ?? 0, max));
+
+// Flat and percent-of-income cap for one item, ignoring combined caps.
+export const deductionCap = (
+  id: DeductionId,
+  income: number,
+  rules: TaxRules
+) => {
+  const flat = rules.caps[id] ?? Infinity;
+  const rate = rules.incomeRateCaps[id];
+  return rate === undefined ? flat : Math.min(flat, Math.max(0, income) * rate);
+};
+
+const RETIREMENT_GROUP: DeductionId[] = [
+  'providentFund',
+  'rmf',
+  'pensionInsurance',
+  'nationalSavingsFund',
+];
+
+// How much more of an item can still be bought/paid this year and still be
+// deducted, taking the shared ceilings into account. null = no fixed cap.
+export const roomLeft = (
+  id: DeductionId,
+  result: TaxResult,
+  rules: TaxRules
+): number | null => {
+  if (id === 'parents' || id === 'children' || id === 'spouse') return null;
+  const used = result.allowances[id];
+  if (id === 'donation') return Math.max(0, result.donationCap - used);
+  let room = deductionCap(id, result.income, rules) - used;
+  if (id === 'lifeInsurance' || id === 'healthInsurance') {
+    room = Math.min(
+      room,
+      rules.lifeHealthCombinedCap -
+        result.allowances.lifeInsurance -
+        result.allowances.healthInsurance
+    );
+  }
+  if (RETIREMENT_GROUP.includes(id))
+    room = Math.min(room, result.retirementLeft);
+  return Math.max(0, room);
+};
 
 export const progressiveTax = (net: number, brackets: TaxBracket[]) => {
   let tax = 0;
@@ -130,11 +174,7 @@ export const calculateThaiTax = (
 ): TaxResult => {
   const income = Math.max(0, input.annualIncome);
   const d = input.deductions;
-  const cap = (id: DeductionId) => {
-    const flat = rules.caps[id] ?? Infinity;
-    const rate = rules.incomeRateCaps[id];
-    return rate === undefined ? flat : Math.min(flat, income * rate);
-  };
+  const cap = (id: DeductionId) => deductionCap(id, income, rules);
 
   const expense = Math.min(income * rules.expenseRate, rules.expenseCap);
 
@@ -178,13 +218,12 @@ export const calculateThaiTax = (
     donation: 0,
   };
 
-  const beforeDonation =
-    income - expense - Object.values(allowances).reduce((sum, v) => sum + v, 0);
-  allowances.donation = clamp(
-    d.donation,
-    Math.max(0, beforeDonation) * rules.donationRateOfNet
+  const beforeDonation = Math.max(
+    0,
+    income - expense - Object.values(allowances).reduce((sum, v) => sum + v, 0)
   );
-
+  const donationCap = beforeDonation * rules.donationRateOfNet;
+  allowances.donation = clamp(d.donation, donationCap);
   const totalAllowances = Object.values(allowances).reduce(
     (sum, v) => sum + v,
     0
@@ -202,5 +241,7 @@ export const calculateThaiTax = (
     marginalRate,
     effectiveRate: income > 0 ? tax / income : 0,
     refund: (input.withheld ?? 0) - tax,
+    donationCap,
+    retirementLeft,
   };
 };

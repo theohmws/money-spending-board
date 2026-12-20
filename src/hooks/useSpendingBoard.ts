@@ -17,6 +17,7 @@ import { useImportCategoryRules } from '@/hooks/useImportCategoryRules';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useProfile } from '@/hooks/useProfile';
 import { useRatios } from '@/hooks/useRatios';
+import { useTaxPlanner } from '@/hooks/useTaxPlanner';
 import { useTheme } from '@/hooks/useTheme';
 import { useTransactions } from '@/hooks/useTransactions';
 import type { CategoryId, I18nDict } from '@/utils/BoardConfig';
@@ -98,6 +99,12 @@ export const useSpendingBoard = () => {
     t
   );
   const apiTokensSlice = useApiTokens(clientRefLocal, resolvedUserId, t);
+  const taxSlice = useTaxPlanner(
+    clientRefLocal,
+    resolvedUserId,
+    txSlice.transactions,
+    lang
+  );
   const { deviceCode, onDeviceCodeChange } = useDeviceCode();
   const creditCardImportSlice = useCreditCardImport(
     t,
@@ -113,7 +120,9 @@ export const useSpendingBoard = () => {
     'all' | 'needsReview'
   >('all');
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'graph'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'graph' | 'tax'>(
+    'overview'
+  );
   const [activeGraphTab, setActiveGraphTab] = useState<'trend' | 'compare'>(
     'trend'
   );
@@ -139,6 +148,7 @@ export const useSpendingBoard = () => {
       importRulesSlice.load(client);
       boardSettingsSlice.load(client);
       apiTokensSlice.load(client);
+      taxSlice.load(client);
     },
     [
       txSlice.load,
@@ -148,6 +158,7 @@ export const useSpendingBoard = () => {
       importRulesSlice.load,
       boardSettingsSlice.load,
       apiTokensSlice.load,
+      taxSlice.load,
     ]
   );
 
@@ -178,6 +189,7 @@ export const useSpendingBoard = () => {
     importRulesSlice.clear();
     boardSettingsSlice.clear();
     apiTokensSlice.clear();
+    taxSlice.clear();
     setShowApiTokens(false);
   }, [
     authSignOut,
@@ -188,6 +200,7 @@ export const useSpendingBoard = () => {
     importRulesSlice.clear,
     boardSettingsSlice.clear,
     apiTokensSlice.clear,
+    taxSlice.clear,
   ]);
 
   useEffect(() => {
@@ -759,6 +772,7 @@ export const useSpendingBoard = () => {
     toggleRuleInfo,
     activeTab,
     setActiveTab,
+    tax: taxSlice,
     activeGraphTab,
     setActiveGraphTab,
     trendMonthLimit,
