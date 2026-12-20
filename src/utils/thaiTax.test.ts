@@ -1,5 +1,6 @@
 import {
   calculateThaiTax,
+  isDeductionAvailable,
   progressiveTax,
   roomLeft,
   TAX_RULES,
@@ -118,5 +119,53 @@ describe('roomLeft', () => {
   it('has no cap for head-count allowances', () => {
     const r = calculateThaiTax({ annualIncome: 1, deductions: {} }, rules);
     expect(roomLeft('children', r, rules)).toBeNull();
+  });
+});
+
+describe('year-specific rules', () => {
+  it('has rules for 2567, 2568 and 2569', () => {
+    expect(Object.keys(TAX_RULES)).toEqual(['2567', '2568', '2569']);
+  });
+
+  it('only offers each one-off measure in its own year', () => {
+    const r67 = TAX_RULES[2567]!;
+    const r68 = TAX_RULES[2568]!;
+    expect(isDeductionAvailable('ssf', r67)).toBe(true);
+    expect(isDeductionAvailable('ssf', r68)).toBe(false);
+    expect(isDeductionAvailable('easyEReceipt', r68)).toBe(true);
+    expect(isDeductionAvailable('easyEReceipt', rules)).toBe(false);
+    expect(isDeductionAvailable('solarRooftop', r68)).toBe(false);
+    expect(isDeductionAvailable('solarRooftop', rules)).toBe(true);
+  });
+
+  it('ignores an item that is not deductible that year', () => {
+    const r = calculateThaiTax(
+      { annualIncome: 600_000, deductions: { easyEReceipt: 50_000 } },
+      rules
+    );
+    expect(r.allowances.easyEReceipt).toBe(0);
+  });
+
+  it('applies Easy E-Receipt and the 9,000 social security cap in 2568', () => {
+    const r = calculateThaiTax(
+      {
+        annualIncome: 600_000,
+        deductions: { easyEReceipt: 60_000, socialSecurity: 10_500 },
+      },
+      TAX_RULES[2568]!
+    );
+    expect(r.allowances.easyEReceipt).toBe(50_000);
+    expect(r.allowances.socialSecurity).toBe(9_000);
+  });
+
+  it('counts SSF inside the 500k retirement ceiling in 2567', () => {
+    const r = calculateThaiTax(
+      {
+        annualIncome: 3_000_000,
+        deductions: { providentFund: 450_000, ssf: 200_000 },
+      },
+      TAX_RULES[2567]!
+    );
+    expect(r.allowances.ssf).toBe(50_000);
   });
 });

@@ -8,7 +8,12 @@ import type { Lang, Transaction } from '@/utils/BoardConfig';
 import { fmtMoney } from '@/utils/boardHelpers';
 import { DEDUCTION_FIELDS, TAX_I18N } from '@/utils/taxI18n';
 import type { DeductionId } from '@/utils/thaiTax';
-import { calculateThaiTax, roomLeft, TAX_RULES } from '@/utils/thaiTax';
+import {
+  calculateThaiTax,
+  isDeductionAvailable,
+  roomLeft,
+  TAX_RULES,
+} from '@/utils/thaiTax';
 
 // Saved per Buddhist-era tax year in board_settings.tax.
 export type TaxYearData = {
@@ -172,19 +177,21 @@ export const useTaxPlanner = (
 
   const deductionRows = useMemo(
     () =>
-      DEDUCTION_FIELDS.map(({ id, kind }) => {
-        const room = roomLeft(id, result, rules);
-        return {
-          id,
-          kind,
-          label: tt.deductions[id],
-          value: form.deductions[id] ?? '',
-          onChange: (value: string) => setDeduction(id, value),
-          usedLabel: fmtMoney(result.allowances[id]),
-          roomLabel: room === null ? null : fmtMoney(room),
-          isFull: room === 0 && result.allowances[id] > 0,
-        };
-      }),
+      DEDUCTION_FIELDS.filter(({ id }) => isDeductionAvailable(id, rules)).map(
+        ({ id, kind }) => {
+          const room = roomLeft(id, result, rules);
+          return {
+            id,
+            kind,
+            label: tt.deductions[id],
+            value: form.deductions[id] ?? '',
+            onChange: (value: string) => setDeduction(id, value),
+            usedLabel: fmtMoney(result.allowances[id]),
+            roomLabel: room === null ? null : fmtMoney(room),
+            isFull: room === 0 && result.allowances[id] > 0,
+          };
+        }
+      ),
     [form.deductions, result, rules, setDeduction, tt]
   );
 

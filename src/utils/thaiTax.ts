@@ -20,6 +20,10 @@ export type DeductionId =
   | 'children'
   | 'spouse'
   | 'solarRooftop'
+  | 'ssf'
+  | 'easyEReceipt'
+  | 'domesticTravel'
+  | 'newHomeConstruction'
   | 'donation';
 
 export type TaxRules = {
@@ -50,42 +54,90 @@ const BRACKETS: TaxBracket[] = [
   { upTo: null, rate: 0.35 },
 ];
 
+// Items every year 2567-2569 shares; each year spreads this and adds or
+// drops its own one-off measures. An item absent from a year's `caps` is not
+// deductible that year (and isn't shown on the tax tab).
+const BASE_CAPS: TaxRules['caps'] = {
+  socialSecurity: 9_000,
+  lifeInsurance: 100_000,
+  healthInsurance: 25_000,
+  parentsHealthInsurance: 15_000,
+  pensionInsurance: 200_000,
+  providentFund: 500_000,
+  rmf: 500_000,
+  thaiEsg: 300_000,
+  nationalSavingsFund: 30_000,
+  homeLoanInterest: 100_000,
+};
+
+const BASE_RULES: Omit<TaxRules, 'year' | 'caps'> = {
+  brackets: BRACKETS,
+  expenseRate: 0.5,
+  expenseCap: 100_000,
+  personalAllowance: 60_000,
+  incomeRateCaps: {
+    pensionInsurance: 0.15,
+    providentFund: 0.15,
+    rmf: 0.3,
+    ssf: 0.3,
+    thaiEsg: 0.3,
+  },
+  lifeHealthCombinedCap: 100_000,
+  retirementCombinedCap: 500_000,
+  perParent: 30_000,
+  perChild: 30_000,
+  spouseAllowance: 60_000,
+  donationRateOfNet: 0.1,
+};
+
 export const TAX_RULES: Record<number, TaxRules> = {
-  2569: {
-    year: 2569,
-    brackets: BRACKETS,
-    expenseRate: 0.5,
-    expenseCap: 100_000,
-    personalAllowance: 60_000,
+  2567: {
+    ...BASE_RULES,
+    year: 2567,
     caps: {
+      ...BASE_CAPS,
+      // Last year SSF purchases count (scheme covered 2563-2567 buys).
+      ssf: 200_000,
+      // Easy E-Receipt, 1 Jan - 15 Feb 2567.
+      easyEReceipt: 50_000,
+      // Secondary-city travel measure.
+      domesticTravel: 15_000,
+      // 10,000 per 1M baht of construction cost (contracts 9 Apr 2567 on).
+      newHomeConstruction: 100_000,
+    },
+  },
+  2568: {
+    ...BASE_RULES,
+    year: 2568,
+    caps: {
+      ...BASE_CAPS,
+      // Easy E-Receipt 2.0, 16 Jan - 28 Feb 2568.
+      easyEReceipt: 50_000,
+      // "Tiew Dee Mee Keun" Oct-Dec 2568: main cities 1x up to 20k,
+      // secondary cities 1.5x up to 30k. The user enters the deductible
+      // amount; this is the overall ceiling.
+      domesticTravel: 30_000,
+      newHomeConstruction: 100_000,
+    },
+  },
+  2569: {
+    ...BASE_RULES,
+    year: 2569,
+    caps: {
+      ...BASE_CAPS,
       // Sources disagree (9,000 vs 10,500 after the 17,500 wage-base rise);
       // the user enters what they actually paid, this only clamps.
       socialSecurity: 10_500,
-      lifeInsurance: 100_000,
-      healthInsurance: 25_000,
-      parentsHealthInsurance: 15_000,
-      pensionInsurance: 200_000,
-      providentFund: 500_000,
-      rmf: 500_000,
-      thaiEsg: 300_000,
-      nationalSavingsFund: 30_000,
-      homeLoanInterest: 100_000,
+      // Rooftop solar, installed 3 Mar 2026 - 31 Dec 2028, once.
       solarRooftop: 200_000,
     },
-    incomeRateCaps: {
-      pensionInsurance: 0.15,
-      providentFund: 0.15,
-      rmf: 0.3,
-      thaiEsg: 0.3,
-    },
-    lifeHealthCombinedCap: 100_000,
-    retirementCombinedCap: 500_000,
-    perParent: 30_000,
-    perChild: 30_000,
-    spouseAllowance: 60_000,
-    donationRateOfNet: 0.1,
   },
 };
+
+// Whether an item can be claimed at all in a given year.
+export const isDeductionAvailable = (id: DeductionId, rules: TaxRules) =>
+  ['parents', 'children', 'spouse', 'donation'].includes(id) ||
+  rules.caps[id] !== undefined;
 
 export type TaxInput = {
   annualIncome: number;
@@ -118,7 +170,8 @@ export const deductionCap = (
   income: number,
   rules: TaxRules
 ) => {
-  const flat = rules.caps[id] ?? Infinity;
+  // Not in this year's caps = not deductible this year.
+  const flat = rules.caps[id] ?? 0;
   const rate = rules.incomeRateCaps[id];
   return rate === undefined ? flat : Math.min(flat, Math.max(0, income) * rate);
 };
@@ -126,6 +179,7 @@ export const deductionCap = (
 const RETIREMENT_GROUP: DeductionId[] = [
   'providentFund',
   'rmf',
+  'ssf',
   'pensionInsurance',
   'nationalSavingsFund',
 ];
@@ -193,6 +247,7 @@ export const calculateThaiTax = (
   };
   const providentFund = takeRetirement('providentFund');
   const rmf = takeRetirement('rmf');
+  const ssf = takeRetirement('ssf');
   const pensionInsurance = takeRetirement('pensionInsurance');
   const nationalSavingsFund = takeRetirement('nationalSavingsFund');
 
@@ -214,7 +269,14 @@ export const calculateThaiTax = (
     nationalSavingsFund,
     thaiEsg: clamp(d.thaiEsg, cap('thaiEsg')),
     homeLoanInterest: clamp(d.homeLoanInterest, cap('homeLoanInterest')),
+    ssf,
     solarRooftop: clamp(d.solarRooftop, cap('solarRooftop')),
+    easyEReceipt: clamp(d.easyEReceipt, cap('easyEReceipt')),
+    domesticTravel: clamp(d.domesticTravel, cap('domesticTravel')),
+    newHomeConstruction: clamp(
+      d.newHomeConstruction,
+      cap('newHomeConstruction')
+    ),
     donation: 0,
   };
 
