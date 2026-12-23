@@ -220,6 +220,39 @@ export const useTransactions = (
     [clientRef, t, transactions]
   );
 
+  const deleteEditingTx = useCallback(() => {
+    if (!editingTxId) return undefined;
+    closeAddModal();
+    return deleteTx(editingTxId);
+  }, [closeAddModal, deleteTx, editingTxId]);
+
+  // Clears the flag at once and puts it back if the save fails.
+  const markReviewed = useCallback(
+    async (id: string) => {
+      const client = clientRef.current;
+      if (!client) return;
+
+      const setFlag = (value: boolean) =>
+        setTransactions((prev) =>
+          prev.map((row) =>
+            row.id === id ? { ...row, needs_review: value } : row
+          )
+        );
+      setDeleteError(null);
+      setFlag(false);
+      const { error } = await client
+        .from('transactions')
+        .update({ needs_review: false })
+        .eq('id', id)
+        .select();
+      if (error) {
+        setFlag(true);
+        setDeleteError(t.saveTransactionError);
+      }
+    },
+    [clientRef, t]
+  );
+
   // The row is already gone from the database, so undo inserts it again with
   // its original id and every other column.
   const undoDelete = useCallback(async () => {
@@ -382,6 +415,8 @@ export const useTransactions = (
     isSaving,
     bulkInsertTransactions,
     deleteTx,
+    deleteEditingTx,
+    markReviewed,
     deleteError,
     deletedNote: deletedTx?.tx.note ?? null,
     undoDelete,

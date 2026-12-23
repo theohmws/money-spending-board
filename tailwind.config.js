@@ -30,6 +30,8 @@ module.exports = {
       full: '9999px',
     },
     extend: {
+      // Bare `border` follows the theme instead of Tailwind's fixed light grey.
+      borderColor: { DEFAULT: 'var(--border)' },
       colors: {
         // Tinysoy UI tokens — values live in src/styles/global.css. Relative
         // colour syntax keeps Tailwind's `/50` opacity modifiers working.

@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import type { useSpendingBoard } from '@/hooks/useSpendingBoard';
 
+import { CategoryIcon } from './CategoryIcon';
+
 type Props = Pick<
   ReturnType<typeof useSpendingBoard>,
   | 't'
@@ -86,19 +88,7 @@ export const BudgetSplit = ({
               className="flex size-9 shrink-0 items-center justify-center rounded-lg"
               style={{ background: chipBg, color: chipFg }}
             >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d={card.iconPath} />
-              </svg>
+              <CategoryIcon path={card.iconPath} />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
