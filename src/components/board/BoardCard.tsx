@@ -1,6 +1,5 @@
 'use client';
 
-import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
@@ -13,10 +12,11 @@ import { AddTransactionModal } from './AddTransactionModal';
 import { ApiTokensModal } from './ApiTokensModal';
 import { AuthScreen } from './AuthScreen';
 import { BoardHeader } from './BoardHeader';
-import { BoardTabs } from './BoardTabs';
+import { BottomNav } from './BottomNav';
 import { BudgetSplit } from './BudgetSplit';
 import { CategorySettingsModal } from './CategorySettingsModal';
 import { CompareChart } from './CompareChart';
+import { GraphTabs } from './GraphTabs';
 import { ImportPreviewModal } from './ImportPreviewModal';
 import { ImportSettingsModal } from './ImportSettingsModal';
 import { LandingPage } from './LandingPage';
@@ -30,7 +30,7 @@ const HAS_LOGGED_IN_KEY = 'msb_has_logged_in';
 
 export const BoardCard = () => {
   const board = useSpendingBoard();
-  const { isDesktop, themeTokens } = board;
+  const { themeTokens } = board;
   const [showAuthForm, setShowAuthForm] = useState(false);
   const publicStats = usePublicStats(
     board.clientRef,
@@ -61,6 +61,7 @@ export const BoardCard = () => {
       // storage unavailable — nothing to clear
     }
     setShowAuthForm(false);
+    board.closeProfile();
     return board.signOut();
   };
 
@@ -125,23 +126,22 @@ export const BoardCard = () => {
 
         {board.showApp && (
           <div className="flex flex-1 flex-col">
-            <BoardHeader
-              t={board.t}
-              lang={board.lang}
-              toggleLang={board.toggleLang}
-              openProfile={board.openProfile}
-              headerAvatarBg={board.headerAvatarBg}
-              headerAvatarInitial={board.headerAvatarInitial}
-              userEmail={board.userEmail}
-              signOut={handleSignOut}
-              selectedMonth={board.selectedMonth}
-              monthOptions={board.monthOptions}
-              onMonthChange={board.onMonthChange}
-              balanceLabel={board.balanceLabel}
-              incomeLabel={board.incomeLabel}
-              expenseLabel={board.expenseLabel}
-              transferLabel={board.transferLabel}
-            />
+            {/* Tax is worked out per year, so the month and its balance would
+                only get in the way there. */}
+            {board.activeTab !== 'tax' && (
+              <BoardHeader
+                t={board.t}
+                selectedMonth={board.selectedMonth}
+                monthOptions={board.monthOptions}
+                onMonthChange={board.onMonthChange}
+                balanceLabel={board.balanceLabel}
+                incomeLabel={board.incomeLabel}
+                expenseLabel={board.expenseLabel}
+                transferLabel={board.transferLabel}
+                hasTransfers={board.hasTransfers}
+                spentPct={board.spentPct}
+              />
+            )}
 
             <main className="flex flex-1 flex-col gap-5 px-4 pb-28 pt-5 sm:px-6">
               {board.loadStatus === 'error' && (
@@ -156,14 +156,6 @@ export const BoardCard = () => {
                   </Button>
                 </Alert>
               )}
-              <BoardTabs
-                t={board.t}
-                activeTab={board.activeTab}
-                setActiveTab={board.setActiveTab}
-                activeGraphTab={board.activeGraphTab}
-                setActiveGraphTab={board.setActiveGraphTab}
-              />
-
               {board.activeTab === 'overview' && (
                 <>
                   <BudgetSplit
@@ -172,6 +164,10 @@ export const BoardCard = () => {
                     toggleRuleInfo={board.toggleRuleInfo}
                     openRatioModal={board.openRatioModal}
                     categoryCards={board.categoryCards}
+                    hasBudget={board.hasBudget}
+                    needsIncome={board.needsIncome}
+                    openProfile={board.openProfile}
+                    profileRatioLabel={board.profileRatioLabel}
                     themeTokens={themeTokens}
                   />
                   <TransactionList
@@ -191,6 +187,11 @@ export const BoardCard = () => {
 
               {board.activeTab === 'graph' && (
                 <>
+                  <GraphTabs
+                    t={board.t}
+                    activeGraphTab={board.activeGraphTab}
+                    setActiveGraphTab={board.setActiveGraphTab}
+                  />
                   {board.activeGraphTab === 'trend' && (
                     <TrendChart
                       t={board.t}
@@ -217,32 +218,15 @@ export const BoardCard = () => {
               )}
             </main>
 
-            {isDesktop && (
-              <div className="sticky bottom-0 bg-gradient-to-b from-transparent to-background to-30% px-6 pb-5 pt-4">
-                <Button
-                  size="lg"
-                  onClick={board.openAddModal}
-                  disabled={!board.isOnline}
-                  className="w-full"
-                >
-                  <Plus />
-                  {board.t.addTransaction}
-                </Button>
-              </div>
-            )}
+            <BottomNav
+              t={board.t}
+              activeTab={board.activeTab}
+              setActiveTab={board.setActiveTab}
+              openAddModal={board.openAddModal}
+              openProfile={board.openProfile}
+              isOnline={board.isOnline}
+            />
           </div>
-        )}
-
-        {board.showApp && !isDesktop && (
-          <Button
-            size="icon-lg"
-            onClick={board.openAddModal}
-            disabled={!board.isOnline}
-            aria-label={board.t.addTransaction}
-            className="fixed bottom-6 right-6 z-10 size-12 rounded-full shadow-md"
-          >
-            <Plus className="size-5" />
-          </Button>
         )}
 
         {board.showApp && board.deletedNote !== null && (
@@ -267,7 +251,7 @@ export const BoardCard = () => {
           </div>
         )}
 
-        {AppConfig.versionLabel && (
+        {!board.showApp && AppConfig.versionLabel && (
           <div className="px-6 pb-3 pt-1 text-center text-xs text-muted-foreground">
             {AppConfig.versionLabel}
           </div>
@@ -332,6 +316,9 @@ export const BoardCard = () => {
         setTheme={board.setTheme}
         palette={board.palette}
         setPalette={board.setPalette}
+        lang={board.lang}
+        toggleLang={board.toggleLang}
+        signOut={handleSignOut}
       />
       <ImportPreviewModal
         t={board.t}

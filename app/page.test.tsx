@@ -105,7 +105,10 @@ describe('Index page', () => {
       fireEvent.click(screen.getByRole('button', { name: 'เข้าสู่ระบบ' }));
       expect(await screen.findByText('กิจกรรมล่าสุด')).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('button', { name: 'ออกจากระบบ' }));
+      fireEvent.click(screen.getByRole('button', { name: 'โปรไฟล์' }));
+      fireEvent.click(
+        await screen.findByRole('button', { name: 'ออกจากระบบ' })
+      );
 
       expect(
         await screen.findByText('รู้ทุกบาทที่ใช้ ในที่เดียว')
@@ -146,7 +149,8 @@ describe('Index page', () => {
         password: 'password123',
       });
 
-      fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+      fireEvent.click(screen.getByRole('button', { name: 'โปรไฟล์' }));
+      fireEvent.click(await screen.findByRole('tab', { name: 'English' }));
 
       expect(screen.getByText('Recent activity')).toBeInTheDocument();
     });

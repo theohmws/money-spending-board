@@ -139,6 +139,79 @@ describe('useSpendingBoard', () => {
     });
   });
 
+  describe('categoryCards', () => {
+    const card = (cards: { id: string }[], id: string) =>
+      cards.find((entry) => entry.id === id);
+
+    const renderMonth = async (rows: unknown[]) => {
+      transactionRows = rows;
+      const { result } = await renderBoard();
+      act(() => result.current.onMonthChange('2024-01'));
+      await waitFor(() => expect(result.current.loadStatus).toBe('ready'));
+      return result;
+    };
+
+    const income = tx({
+      id: 'in',
+      date: '2024-01-01',
+      type: 'income',
+      category: null,
+      amount: 1000,
+    });
+
+    it('orders cards like the 50/30/20 label', async () => {
+      const view = await renderMonth([income]);
+      expect(view.current.categoryCards.map((c) => c.id)).toEqual([
+        'needs',
+        'wants',
+        'savings',
+      ]);
+    });
+
+    it('says how much is left, or how far over budget', async () => {
+      const view = await renderMonth([
+        income,
+        tx({ id: '1', date: '2024-01-02', category: 'needs', amount: 500 }),
+        tx({ id: '2', date: '2024-01-02', category: 'wants', amount: 320.5 }),
+      ]);
+      const { categoryCards } = view.current;
+      // Exactly on budget is not over it.
+      expect(card(categoryCards, 'needs')).toMatchObject({
+        isOver: false,
+        statusLabel: 'เหลือ ฿0.00',
+      });
+      expect(card(categoryCards, 'wants')).toMatchObject({
+        isOver: true,
+        statusLabel: 'เกินงบ ฿20.50',
+        pct: 100,
+      });
+    });
+
+    it('treats savings past the target as a goal reached', async () => {
+      const view = await renderMonth([
+        income,
+        tx({ id: '1', date: '2024-01-02', category: 'savings', amount: 300 }),
+      ]);
+      expect(card(view.current.categoryCards, 'savings')).toMatchObject({
+        isOver: false,
+        statusLabel: 'ครบเป้าแล้ว',
+      });
+    });
+
+    it('asks for an income instead of inventing a budget', async () => {
+      const view = await renderMonth([
+        tx({ id: '1', date: '2024-01-02', category: 'needs', amount: 80 }),
+      ]);
+      expect(view.current.hasBudget).toBe(false);
+      expect(view.current.needsIncome).toBe(true);
+      expect(card(view.current.categoryCards, 'needs')).toMatchObject({
+        isOver: false,
+        statusLabel: '฿80.00',
+      });
+      expect(view.current.spentPct).toBeGreaterThan(100);
+    });
+  });
+
   describe('monthlyTotals', () => {
     it('only includes populated months, plus the selected month even when empty', async () => {
       transactionRows = [

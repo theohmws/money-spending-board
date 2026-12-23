@@ -11,6 +11,10 @@ type Props = Pick<
   | 'toggleRuleInfo'
   | 'openRatioModal'
   | 'categoryCards'
+  | 'hasBudget'
+  | 'needsIncome'
+  | 'openProfile'
+  | 'profileRatioLabel'
   | 'themeTokens'
 >;
 
@@ -20,12 +24,21 @@ export const BudgetSplit = ({
   toggleRuleInfo,
   openRatioModal,
   categoryCards,
+  hasBudget,
+  needsIncome,
+  openProfile,
+  profileRatioLabel,
   themeTokens,
 }: Props) => (
   <section className="flex flex-col gap-3">
     <div className="relative flex items-center justify-between">
       <div className="flex items-center gap-1">
-        <h2 className="text-base font-semibold">{t.ruleTitle}</h2>
+        <h2 className="text-base font-semibold">
+          {t.budgetTitle}{' '}
+          <span className="font-normal text-muted-foreground">
+            {profileRatioLabel}
+          </span>
+        </h2>
         <Button
           variant="ghost"
           size="icon-xs"
@@ -59,7 +72,7 @@ export const BudgetSplit = ({
       )}
     </div>
 
-    <div className="grid grid-cols-2 gap-3">
+    <Card className="gap-0 py-1">
       {categoryCards.map((card) => {
         const isDark = themeTokens.mode === 'dark';
         // Each category keeps its user-chosen colour pair; dark mode swaps
@@ -68,59 +81,66 @@ export const BudgetSplit = ({
         const chipFg = isDark ? card.color : card.dark;
 
         return (
-          <Card
-            key={card.id}
-            size="sm"
-            className="gap-2"
-            style={{ gridColumn: card.gridColumn }}
-          >
-            <div className="flex items-center justify-between gap-2 px-3">
-              <div className="flex min-w-0 items-center gap-2">
+          <div key={card.id} className="flex items-center gap-3 px-3 py-2.5">
+            <span
+              className="flex size-9 shrink-0 items-center justify-center rounded-lg"
+              style={{ background: chipBg, color: chipFg }}
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d={card.iconPath} />
+              </svg>
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-sm font-medium">{card.name}</span>
                 <span
-                  className="flex size-7 shrink-0 items-center justify-center rounded-md"
-                  style={{ background: chipBg, color: chipFg }}
+                  className={`text-sm font-semibold tabular-nums ${
+                    card.isOver ? 'text-destructive' : ''
+                  }`}
                 >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d={card.iconPath} />
-                  </svg>
-                </span>
-                <span className="truncate text-base font-medium">
-                  {card.name}
+                  {card.statusLabel}
                 </span>
               </div>
-              <span className="text-sm font-semibold tabular-nums text-muted-foreground">
-                {card.pctLabel}%
-              </span>
+              {hasBudget && (
+                <>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${card.pct}%`,
+                        background: card.isOver
+                          ? 'var(--destructive)'
+                          : card.color,
+                      }}
+                    />
+                  </div>
+                  <div className="mt-1 text-xs tabular-nums text-muted-foreground">
+                    {card.spentLabel} / {card.budgetLabel}
+                  </div>
+                </>
+              )}
             </div>
-            <div className="px-3 text-xs leading-snug text-muted-foreground">
-              {card.items}
-            </div>
-            <div className="flex-1" />
-            <div className="px-3 text-sm font-semibold tabular-nums">
-              {card.spentLabel}{' '}
-              <span className="font-normal text-muted-foreground">
-                / {card.budgetLabel}
-              </span>
-            </div>
-            <div className="mx-3 h-1.5 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full"
-                style={{ width: `${card.pct}%`, background: chipBg }}
-              />
-            </div>
-          </Card>
+          </div>
         );
       })}
-    </div>
+      {needsIncome && (
+        <div className="mx-3 mb-2 mt-1 flex items-center justify-between gap-3 border-t pt-3 text-sm">
+          <span className="text-muted-foreground">{t.noBudgetHint}</span>
+          <Button variant="outline" className="h-11" onClick={openProfile}>
+            {t.setIncomeBtn}
+          </Button>
+        </div>
+      )}
+    </Card>
   </section>
 );
