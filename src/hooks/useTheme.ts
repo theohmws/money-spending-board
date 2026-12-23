@@ -19,7 +19,7 @@ const applyToDocument = (mode: Theme, palette: Palette) => {
 };
 
 export const useTheme = () => {
-  const [theme, setThemeState] = useState<Theme>('light');
+  const [theme, setThemeState] = useState<Theme>('dark');
   const [palette, setPaletteState] = useState<Palette>(DEFAULT_PALETTE);
 
   useEffect(() => {

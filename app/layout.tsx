@@ -21,7 +21,7 @@ const fontPlexThai = IBM_Plex_Sans_Thai({
 });
 
 // Runs before first paint so the saved theme/palette doesn't flash.
-const THEME_INIT = `try{var d=document.documentElement,m=localStorage.getItem('msb_theme'),p=localStorage.getItem('msb_palette');if(m==='dark')d.classList.add('dark');if(p&&p!=='edamame')d.setAttribute('data-palette',p)}catch(e){}`;
+const THEME_INIT = `try{var d=document.documentElement,m=localStorage.getItem('msb_theme'),p=localStorage.getItem('msb_palette');if(m!=='light')d.classList.add('dark');if(p&&p!=='edamame')d.setAttribute('data-palette',p)}catch(e){}`;
 
 export const viewport: Viewport = {
   themeColor: '#FBFAF4',
