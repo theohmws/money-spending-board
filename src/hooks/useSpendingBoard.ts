@@ -268,7 +268,8 @@ export const useSpendingBoard = () => {
     saveError,
     amountMissing,
     isSaving,
-    deleteTx,
+    deleteEditingTx,
+    markReviewed,
     deleteError,
     deletedNote,
     undoDelete,
@@ -464,7 +465,7 @@ export const useSpendingBoard = () => {
           name: group.name,
           color: meta.color,
           dark: meta.dark,
-          iconPath: ICON_MAP[meta.icon] ?? ICON_MAP.home,
+          iconPath: ICON_MAP[meta.icon] ?? ICON_MAP.home!,
           pctLabel: ratioPct,
           spentLabel: fmtMoney(spent),
           budgetLabel: fmtMoney(budget),
@@ -519,8 +520,8 @@ export const useSpendingBoard = () => {
         let netAmount = 0;
         if (tx.type === 'income') netAmount = Number(tx.amount);
         else if (tx.type === 'expense') netAmount = -Number(tx.amount);
-        let initial = category?.name[0] ?? 'O';
-        let color = meta?.color ?? '#64748B';
+        let initial = '•';
+        let color = '#64748B';
         if (tx.type === 'income') {
           initial = '+';
           color = '#0E8F5F';
@@ -528,13 +529,20 @@ export const useSpendingBoard = () => {
           initial = '⇄';
           color = '#3B82F6';
         }
+        // Same colour pairing as the budget cards, so the icon stays legible.
+        const isDark = theme === 'dark';
+        const chip = meta && {
+          background: isDark ? meta.dark : meta.color,
+          color: isDark ? meta.color : meta.dark,
+        };
         const title = tx.note || category?.name || 'Other';
         return {
           id: tx.id,
           date: tx.date,
           dayLabel: dayLabelFor(tx.date),
           initial,
-          color,
+          iconPath: meta ? ICON_MAP[meta.icon] ?? ICON_MAP.home! : null,
+          chipStyle: chip ?? { background: color, color: '#fff' },
           title,
           subtitle: category?.name ?? t[tx.type],
           netAmount,
@@ -549,10 +557,7 @@ export const useSpendingBoard = () => {
             tx.slip_ref && slipLinkAvailable(tx.slip_device, deviceCode)
               ? slipShortcutUrl(SLIP_VIEWER_SHORTCUT, tx.slip_ref)
               : null,
-          ariaLabel: tx.needs_review
-            ? `${title}, ${t.needsReviewBadgeAriaSuffix}`
-            : title,
-          onDelete: () => deleteTx(tx.id),
+          onReviewed: () => markReviewed(tx.id),
           onEdit: () => openEditModal(tx),
         };
       });
@@ -563,7 +568,7 @@ export const useSpendingBoard = () => {
     categoryMeta,
     locale,
     theme,
-    deleteTx,
+    markReviewed,
     openEditModal,
     deviceCode,
     t,
@@ -662,19 +667,21 @@ export const useSpendingBoard = () => {
 
   const categoryOptions = useMemo(
     () =>
-      groupsLocalized.map((group) => {
+      BUDGET_ORDER.flatMap((id) =>
+        groupsLocalized.filter((group) => group.id === id)
+      ).map((group) => {
         const selected = txForm.category === group.id;
         const meta = categoryMeta[group.id] ?? DEFAULT_CATEGORY_META[group.id];
         return {
           id: group.id,
-          name: `${group.name} ${ratios[group.id]}%`,
+          name: group.name,
           selected,
           color: meta.color,
           dark: meta.dark,
           onSelect: () => onTxCategoryChange(group.id),
         };
       }),
-    [groupsLocalized, txForm.category, categoryMeta, ratios, onTxCategoryChange]
+    [groupsLocalized, txForm.category, categoryMeta, onTxCategoryChange]
   );
 
   const categoryChoices = useMemo(
@@ -847,6 +854,8 @@ export const useSpendingBoard = () => {
     transactionRows,
     transactionFilter,
     setTransactionFilter,
+    deleteEditingTx,
+    needsReviewCount: monthTx.filter((tx) => tx.needs_review).length,
     deleteError,
     deletedNote,
     undoDelete,

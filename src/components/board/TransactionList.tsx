@@ -1,15 +1,23 @@
-import { ChevronDown, Image as ImageIcon, Plus, Upload, X } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  Image as ImageIcon,
+  Plus,
+  Upload,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { useSpendingBoard } from '@/hooks/useSpendingBoard';
 import { fmtSignedMoney, isIosDevice } from '@/utils/boardHelpers';
+
+import { CategoryIcon } from './CategoryIcon';
 
 type Props = Pick<
   ReturnType<typeof useSpendingBoard>,
   | 't'
   | 'transactionRows'
+  | 'needsReviewCount'
   | 'transactionFilter'
   | 'setTransactionFilter'
   | 'badgeColors'
@@ -23,6 +31,7 @@ type Props = Pick<
 export const TransactionList = ({
   t,
   transactionRows,
+  needsReviewCount,
   transactionFilter,
   setTransactionFilter,
   badgeColors,
@@ -32,6 +41,7 @@ export const TransactionList = ({
   isOnline,
   themeTokens,
 }: Props) => {
+  const isReviewing = transactionFilter === 'needsReview';
   const isDark = themeTokens.mode === 'dark';
   // No background fill on either indicator (design.md Decision 5b), so each
   // uses the member of its color pair that reads as legible foreground text
@@ -74,7 +84,6 @@ export const TransactionList = ({
       return {
         ...group,
         netLabel: fmtSignedMoney(net),
-        netColor: net >= 0 ? 'text-chart-4' : 'text-destructive',
       };
     });
   }, [transactionRows]);
@@ -86,37 +95,29 @@ export const TransactionList = ({
     <section className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold">{t.recentActivity}</h2>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onClick={startImport}
-            aria-label={t.importEntryLabel}
-          >
-            <Upload />
-          </Button>
-          <Tabs
-            value={transactionFilter}
-            onValueChange={(value) =>
-              setTransactionFilter(value as typeof transactionFilter)
-            }
-          >
-            <TabsList className="h-7 w-auto">
-              <TabsTrigger value="all" className="px-2.5 text-xs">
-                {t.allTransactionsFilterLabel}
-              </TabsTrigger>
-              <TabsTrigger value="needsReview" className="px-2.5 text-xs">
-                {t.needsReviewFilterLabel}
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
+        <Button variant="ghost" className="h-11" onClick={startImport}>
+          <Upload />
+          {t.importShortLabel}
+        </Button>
       </div>
 
-      {transactionFilter === 'needsReview' && (
-        <div className="text-xs leading-relaxed text-muted-foreground">
-          {t.needsReviewFilterHint}
-        </div>
+      {(needsReviewCount > 0 || isReviewing) && (
+        <button
+          type="button"
+          onClick={() =>
+            setTransactionFilter(isReviewing ? 'all' : 'needsReview')
+          }
+          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg bg-muted px-3 text-left text-sm font-medium outline-none focus-visible:ring focus-visible:ring-ring/50"
+        >
+          <span>
+            {needsReviewCount > 0
+              ? t.needsReviewCount.replace('{n}', String(needsReviewCount))
+              : t.reviewAllDone}
+          </span>
+          <span className="shrink-0 text-primary">
+            {isReviewing ? t.showAllLabel : t.reviewNowLabel}
+          </span>
+        </button>
       )}
 
       {deleteError && (
@@ -137,19 +138,21 @@ export const TransactionList = ({
             {t.loadingLabel}
           </div>
         )}
-        {transactionRows.length === 0 && loadStatus === 'ready' && (
-          <div className="flex flex-col items-center py-8 text-center">
-            <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-              <Plus className="size-5" />
+        {transactionRows.length === 0 &&
+          loadStatus === 'ready' &&
+          !isReviewing && (
+            <div className="flex flex-col items-center py-8 text-center">
+              <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+                <Plus className="size-5" />
+              </div>
+              <div className="mt-3 text-sm font-medium">
+                {t.noTransactionsYet}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {t.noTransactionsHint}
+              </div>
             </div>
-            <div className="mt-3 text-sm font-medium">
-              {t.noTransactionsYet}
-            </div>
-            <div className="mt-1 text-xs text-muted-foreground">
-              {t.noTransactionsHint}
-            </div>
-          </div>
-        )}
+          )}
         {dayGroups.map((group) => {
           const isCollapsed = !!collapsedDays[group.date];
           return (
@@ -158,7 +161,7 @@ export const TransactionList = ({
                 type="button"
                 onClick={() => toggleDay(group.date)}
                 aria-expanded={!isCollapsed}
-                className="flex w-full items-center justify-between border-b py-2 text-left outline-none focus-visible:ring focus-visible:ring-ring/50"
+                className="flex w-full items-center justify-between border-b py-3 text-left outline-none focus-visible:ring focus-visible:ring-ring/50"
               >
                 <span className="text-sm font-medium text-muted-foreground">
                   {group.dayLabel}
@@ -167,9 +170,7 @@ export const TransactionList = ({
                   <span className="text-xs text-muted-foreground">
                     {t.total}
                   </span>
-                  <span
-                    className={`text-sm font-semibold tabular-nums ${group.netColor}`}
-                  >
+                  <span className="text-sm font-medium tabular-nums text-muted-foreground">
                     {group.netLabel}
                   </span>
                   <ChevronDown
@@ -184,21 +185,7 @@ export const TransactionList = ({
                 group.rows.map((tx) => (
                   <div
                     key={tx.id}
-                    role="button"
-                    aria-label={tx.ariaLabel}
-                    tabIndex={isOnline ? 0 : -1}
-                    onClick={isOnline ? tx.onEdit : undefined}
-                    onKeyDown={(e) => {
-                      if (isOnline && (e.key === 'Enter' || e.key === ' ')) {
-                        e.preventDefault();
-                        tx.onEdit();
-                      }
-                    }}
-                    className={`relative flex items-center gap-3 border-b py-2.5 pl-2.5 text-left outline-none transition-colors focus-visible:ring focus-visible:ring-ring/50 ${
-                      isOnline
-                        ? 'cursor-pointer hover:bg-muted/50'
-                        : 'cursor-default opacity-60'
-                    }`}
+                    className="relative flex items-center gap-2 border-b"
                   >
                     {tx.needsReview && (
                       <span
@@ -207,62 +194,77 @@ export const TransactionList = ({
                         style={{ background: needsReviewColor }}
                       />
                     )}
-                    <div
-                      className="flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold text-white"
-                      style={{ background: tx.color }}
+                    <button
+                      type="button"
+                      onClick={tx.onEdit}
+                      disabled={!isOnline}
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-md py-2.5 pl-2.5 text-left outline-none transition-colors hover:bg-muted/50 focus-visible:ring focus-visible:ring-ring/50 disabled:opacity-60"
                     >
-                      {tx.initial}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm font-medium">
-                        {tx.title}
-                      </div>
-                      {(tx.subtitle !== tx.title || tx.sourceLabel) && (
-                        <div className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
-                          {tx.subtitle !== tx.title && (
-                            <span>{tx.subtitle}</span>
-                          )}
-                          {tx.sourceLabel && (
-                            <span
-                              className="text-[10px] font-semibold uppercase tracking-wide"
-                              style={{ color: sourceColor }}
-                            >
-                              {tx.sourceLabel}
-                            </span>
-                          )}
-                        </div>
+                      <span
+                        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
+                        style={tx.chipStyle}
+                        aria-hidden="true"
+                      >
+                        {tx.iconPath ? (
+                          <CategoryIcon path={tx.iconPath} />
+                        ) : (
+                          tx.initial
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">
+                          {tx.title}
+                        </span>
+                        {(tx.subtitle !== tx.title || tx.sourceLabel) && (
+                          <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                            {tx.subtitle !== tx.title && (
+                              <span>{tx.subtitle}</span>
+                            )}
+                            {tx.sourceLabel && (
+                              <span
+                                className="font-semibold"
+                                style={{ color: sourceColor }}
+                              >
+                                {tx.sourceLabel}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        className="text-sm font-semibold tabular-nums"
+                        style={{ color: tx.amountColor }}
+                      >
+                        {tx.amountLabel}
+                      </span>
+                      {tx.needsReview && (
+                        <span className="sr-only">
+                          {t.needsReviewBadgeAriaSuffix}
+                        </span>
                       )}
-                    </div>
-                    <div
-                      className="text-sm font-semibold tabular-nums"
-                      style={{ color: tx.amountColor }}
-                    >
-                      {tx.amountLabel}
-                    </div>
+                    </button>
                     {tx.slipUrl && isIos && (
                       <a
                         href={tx.slipUrl}
-                        onClick={(e) => e.stopPropagation()}
                         aria-label={t.openSlipLabel}
                         title={t.openSlipLabel}
-                        className="inline-flex size-6 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring focus-visible:ring-ring/50"
+                        className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted focus-visible:ring focus-visible:ring-ring/50"
                       >
                         <ImageIcon className="size-4" />
                       </a>
                     )}
-                    <Button
-                      variant="ghost"
-                      size="icon-xs"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        tx.onDelete();
-                      }}
-                      disabled={!isOnline}
-                      aria-label={t.deleteLabel}
-                      className="text-muted-foreground"
-                    >
-                      <X />
-                    </Button>
+                    {tx.needsReview && (
+                      <Button
+                        variant="outline"
+                        className="h-11"
+                        onClick={tx.onReviewed}
+                        disabled={!isOnline}
+                        aria-label={`${t.markReviewedLabel}: ${tx.title}`}
+                      >
+                        <Check />
+                        {t.markReviewedLabel}
+                      </Button>
+                    )}
                   </div>
                 ))}
             </div>

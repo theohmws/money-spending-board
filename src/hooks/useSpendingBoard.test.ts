@@ -518,7 +518,6 @@ describe('useSpendingBoard', () => {
       expect(imported).toMatchObject({
         needsReview: true,
         sourceLabel: 'KTC',
-        ariaLabel: expect.stringContaining('SHOPEETH BANGKOK TH'),
       });
 
       const manual = result.current.transactionRows.find(

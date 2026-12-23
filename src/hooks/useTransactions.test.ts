@@ -706,6 +706,38 @@ describe('useTransactions data safety', () => {
     }
   });
 
+  it('deletes from the edit form and offers undo', async () => {
+    const { result, deleteEq } = await setup([row]);
+    act(() => result.current.openEditModal(row as any));
+    await act(async () => {
+      await result.current.deleteEditingTx();
+    });
+    expect(deleteEq).toHaveBeenCalledWith('id', 'tx-1');
+    expect(result.current.showAddModal).toBe(false);
+    expect(result.current.deletedNote).toBe('Rent');
+  });
+
+  it('marks a row reviewed without changing anything else', async () => {
+    const { result, client, updateSelect } = await setup([row]);
+    updateSelect.mockResolvedValue({ data: [], error: null });
+    await act(async () => {
+      await result.current.markReviewed('tx-1');
+    });
+    const { update } = client.from.mock.results.at(-1)!.value;
+    expect(update).toHaveBeenCalledWith({ needs_review: false });
+    expect(result.current.monthTx).toEqual([{ ...row, needs_review: false }]);
+  });
+
+  it('puts the review flag back when saving it fails', async () => {
+    const { result, updateSelect } = await setup([row]);
+    updateSelect.mockResolvedValue({ data: null, error: new Error('x') });
+    await act(async () => {
+      await result.current.markReviewed('tx-1');
+    });
+    expect(result.current.monthTx).toEqual([row]);
+    expect(result.current.deleteError).toBe(t.saveTransactionError);
+  });
+
   it('reports a failed load and recovers on retry', async () => {
     const { result, client, selectRange } = await setup();
     selectRange.mockResolvedValueOnce({ data: null, error: new Error('x') });

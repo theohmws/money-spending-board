@@ -2,8 +2,9 @@
 
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, CSSProperties } from 'react';
 
+import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import { cn } from '@/utils/cn';
 
 import { Button } from './button';
@@ -16,43 +17,52 @@ export const DialogContent = ({
   children,
   closeLabel = 'Close',
   showCloseButton = true,
+  sheet = false,
   ...props
-}: DialogPrimitive.Popup.Props & {
+}: Omit<DialogPrimitive.Popup.Props, 'style'> & {
   closeLabel?: string;
   showCloseButton?: boolean;
-}) => (
-  <DialogPrimitive.Portal>
-    <DialogPrimitive.Backdrop
-      data-slot="dialog-overlay"
-      className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
-    />
-    <DialogPrimitive.Popup
-      data-slot="dialog-content"
-      className={cn(
-        'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground outline-none ring-1 ring-foreground/10 transition-all data-[ending-style]:scale-95 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 sm:max-w-md',
-        className
-      )}
-      {...props}
-    >
-      {children}
-      {showCloseButton && (
-        <DialogPrimitive.Close
-          data-slot="dialog-close"
-          aria-label={closeLabel}
-          render={
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="absolute right-2 top-2"
-            />
-          }
-        >
-          <X />
-        </DialogPrimitive.Close>
-      )}
-    </DialogPrimitive.Popup>
-  </DialogPrimitive.Portal>
-);
+  // On phones, slide up from the bottom edge (and stay above the keyboard).
+  sheet?: boolean;
+}) => {
+  const inset = useKeyboardInset();
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Backdrop
+        data-slot="dialog-overlay"
+        className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
+      />
+      <DialogPrimitive.Popup
+        data-slot="dialog-content"
+        className={cn(
+          'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground outline-none ring-1 ring-foreground/10 transition-all data-[ending-style]:scale-95 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 sm:max-w-md',
+          sheet &&
+            'max-sm:bottom-[var(--keyboard)] max-sm:top-auto max-sm:max-h-[calc(100dvh-2rem-var(--keyboard))] max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]',
+          className
+        )}
+        style={{ '--keyboard': `${inset}px` } as CSSProperties}
+        {...props}
+      >
+        {children}
+        {showCloseButton && (
+          <DialogPrimitive.Close
+            data-slot="dialog-close"
+            aria-label={closeLabel}
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="absolute right-2 top-2"
+              />
+            }
+          >
+            <X />
+          </DialogPrimitive.Close>
+        )}
+      </DialogPrimitive.Popup>
+    </DialogPrimitive.Portal>
+  );
+};
 
 export const DialogHeader = ({
   className,
