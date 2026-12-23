@@ -5,6 +5,7 @@ import type { PublicStats } from '@/hooks/usePublicStats';
 import type { useSpendingBoard } from '@/hooks/useSpendingBoard';
 
 import { CountUp } from './CountUp';
+import { DemoVideo } from './DemoVideo';
 
 type Props = Pick<
   ReturnType<typeof useSpendingBoard>,
@@ -51,26 +52,29 @@ export const LandingPage = ({
         </div>
       </div>
 
-      <div className="mx-auto mt-14 max-w-screen-sm text-center">
-        <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight">
-          {t.landingHeadline}
-        </h1>
-        <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-          {t.landingSubhead}
-        </p>
-        <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-          <Button size="lg" onClick={onGetStarted} className="px-5">
-            {t.landingGetStarted}
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={onSignIn}
-            className="px-5"
-          >
-            {t.landingSignIn}
-          </Button>
+      <div className="mt-12 grid items-center gap-10 sm:mt-14 sm:grid-cols-[1fr_16rem]">
+        <div className="text-center sm:text-left">
+          <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl sm:leading-tight">
+            {t.landingHeadline}
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+            {t.landingSubhead}
+          </p>
+          <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+            <Button size="lg" onClick={onGetStarted} className="px-5">
+              {t.landingGetStarted}
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={onSignIn}
+              className="px-5"
+            >
+              {t.landingSignIn}
+            </Button>
+          </div>
         </div>
+        <DemoVideo t={t} lang={lang} />
       </div>
 
       {visibleStats.length > 0 && (
@@ -88,6 +92,40 @@ export const LandingPage = ({
           ))}
         </dl>
       )}
+
+      <h2 id="landing-screens" className="mt-14 text-lg font-semibold">
+        {t.landingScreensTitle}
+      </h2>
+      {/* Swiped sideways on a phone, a 2 × 2 grid from `sm` up. */}
+      <ul
+        aria-labelledby="landing-screens"
+        className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 pt-px sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:p-0"
+      >
+        {t.landingScreens.map((screen) => (
+          <li
+            key={screen.image}
+            className="w-[78%] shrink-0 snap-start sm:w-auto"
+          >
+            <Card className="h-full gap-1.5 pb-0">
+              <h3 className="px-4 text-base font-medium">{screen.title}</h3>
+              <p className="px-4 text-sm leading-relaxed text-muted-foreground">
+                {screen.desc}
+              </p>
+              {/* Only the top of the screen: its foot runs off the card. */}
+              <div className="mx-auto mt-auto h-96 w-full max-w-72 px-4 pt-3">
+                <img
+                  src={`/landing/${screen.image}-${lang}.webp`}
+                  alt=""
+                  width={780}
+                  height={1560}
+                  loading="lazy"
+                  className="size-full rounded-t-3xl border-4 border-b-0 border-foreground/80 object-cover object-top"
+                />
+              </div>
+            </Card>
+          </li>
+        ))}
+      </ul>
 
       <h2 className="mt-14 text-lg font-semibold">{t.landingFeaturesTitle}</h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">

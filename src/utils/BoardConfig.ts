@@ -195,6 +195,17 @@ export type I18nDict = {
   landingSubhead: string;
   landingGetStarted: string;
   landingSignIn: string;
+  landingDemoAlt: string;
+  landingDemoPlay: string;
+  landingDemoPause: string;
+  landingDemoCaption: string;
+  landingScreensTitle: string;
+  landingScreens: {
+    // Names the picture: public/landing/<image>-<lang>.webp
+    image: 'overview' | 'graph' | 'tax' | 'map';
+    title: string;
+    desc: string;
+  }[];
   landingFeaturesTitle: string;
   landingStatUsers: string;
   landingStatTransactions: string;
@@ -413,6 +424,34 @@ export const I18N: Record<Lang, I18nDict> = {
       'บอร์ดบันทึกรายรับรายจ่ายส่วนตัว แบ่งงบตามหลัก 50/30/20 ดูแนวโน้มการใช้จ่าย และนำเข้ารายการจากสลิปหรือใบแจ้งหนี้บัตรเครดิตได้ในไม่กี่ขั้นตอน',
     landingGetStarted: 'เริ่มใช้งานฟรี',
     landingSignIn: 'เข้าสู่ระบบ',
+    landingDemoAlt:
+      'วิดีโอตัวอย่าง: เพิ่มค่ากาแฟ 120 บาท แล้วดูยอดคงเหลือและกราฟเปลี่ยนตาม',
+    landingDemoPlay: 'เล่นวิดีโอ',
+    landingDemoPause: 'หยุดวิดีโอ',
+    landingDemoCaption: 'อัดจากแอปจริง ตัวเลขเป็นข้อมูลสมมติ',
+    landingScreensTitle: 'หน้าตาแอปตอนใช้งาน',
+    landingScreens: [
+      {
+        image: 'overview',
+        title: 'เปิดมาก็รู้ว่าเหลือเท่าไร',
+        desc: 'ยอดคงเหลือของเดือน และงบที่เหลือในแต่ละหมวด',
+      },
+      {
+        image: 'graph',
+        title: 'เห็นว่าเงินหมดไปกับอะไร',
+        desc: 'ดูรายจ่ายย้อนหลังแยกตามหมวด ได้ถึง 24 เดือน',
+      },
+      {
+        image: 'tax',
+        title: 'ประมาณภาษีไว้ก่อนยื่น',
+        desc: 'ใส่ค่าลดหย่อน แล้วดูว่าน่าจะได้คืนหรือต้องจ่ายเพิ่ม',
+      },
+      {
+        image: 'map',
+        title: 'ครอบครัวรู้ว่าอะไรอยู่ที่ไหน',
+        desc: 'จดบัญชี ประกัน และกองทุน แล้วสรุปเป็นจดหมายถึงครอบครัว',
+      },
+    ],
     landingFeaturesTitle: 'ฟีเจอร์ทั้งหมด',
     landingStatUsers: 'ผู้ใช้งาน',
     landingStatTransactions: 'รายการที่บันทึกแล้ว',
@@ -680,6 +719,34 @@ export const I18N: Record<Lang, I18nDict> = {
       'A personal income and expense board with a 50/30/20 budget split, spending trends, and quick imports from bank slips and credit-card statements.',
     landingGetStarted: 'Get started free',
     landingSignIn: 'Sign in',
+    landingDemoAlt:
+      'Demo video: adding a 120 baht coffee, then seeing the balance and charts update',
+    landingDemoPlay: 'Play video',
+    landingDemoPause: 'Pause video',
+    landingDemoCaption: 'Recorded in the real app with made-up numbers',
+    landingScreensTitle: 'See it in use',
+    landingScreens: [
+      {
+        image: 'overview',
+        title: 'Know what’s left at a glance',
+        desc: 'This month’s balance, and what remains in each budget.',
+      },
+      {
+        image: 'graph',
+        title: 'See where the money goes',
+        desc: 'Past spending by category, up to 24 months back.',
+      },
+      {
+        image: 'tax',
+        title: 'Estimate your Thai tax early',
+        desc: 'Add your allowances to see a likely refund or amount due.',
+      },
+      {
+        image: 'map',
+        title: 'Help family find everything',
+        desc: 'List accounts, insurance and funds, then turn them into a letter.',
+      },
+    ],
     landingFeaturesTitle: 'What you get',
     landingStatUsers: 'users',
     landingStatTransactions: 'transactions logged',
