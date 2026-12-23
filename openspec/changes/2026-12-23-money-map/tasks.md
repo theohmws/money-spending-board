@@ -5,4 +5,4 @@
 - [x] `useMoneyMap` hook, wired into `useSpendingBoard`
 - [x] Page, list, item form and letter UI in Thai and English
 - [x] Unit tests
-- [ ] Apply the migration to the Supabase project
+- [x] Apply the migration to the Supabase project

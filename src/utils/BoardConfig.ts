@@ -247,6 +247,15 @@ export type I18nDict = {
   categoryIconsDesc: string;
   saveCategories: string;
   profileTitle: string;
+  editProfile: string;
+  addYourName: string;
+  namePlaceholder: string;
+  incomePlaceholder: string;
+  notSet: string;
+  avatarColor: string;
+  moneyGroup: string;
+  dataGroup: string;
+  displayGroup: string;
   name: string;
   monthlyIncome: string;
   monthlyIncomeHint: string;
@@ -254,9 +263,6 @@ export type I18nDict = {
   needsWantsSavings: string;
   edit: string;
   categories: string;
-  iconColorPerCategory: string;
-  currency: string;
-  thaiBaht: string;
   appearance: string;
   light: string;
   dark: string;
@@ -274,7 +280,6 @@ export type I18nDict = {
   taxTab: string;
   moneyMapEntryLabel: string;
   moneyMapEntryDesc: string;
-  moneyMapOpenBtn: string;
   trendTab: string;
   compareTab: string;
   chartThisMonth: string;
@@ -492,6 +497,15 @@ export const I18N: Record<Lang, I18nDict> = {
     categoryIconsDesc: 'เลือกไอคอนและสีให้แต่ละหมวดหมู่งบประมาณของคุณ',
     saveCategories: 'บันทึกหมวดหมู่',
     profileTitle: 'โปรไฟล์',
+    editProfile: 'แก้ไขโปรไฟล์',
+    addYourName: 'ใส่ชื่อของคุณ',
+    namePlaceholder: 'ชื่อที่อยากให้แสดง',
+    incomePlaceholder: 'เช่น 30,000',
+    notSet: 'ยังไม่ได้ใส่',
+    avatarColor: 'สีรูปโปรไฟล์',
+    moneyGroup: 'เงินของฉัน',
+    dataGroup: 'ข้อมูลและการเชื่อมต่อ',
+    displayGroup: 'การแสดงผล',
     name: 'ชื่อ',
     monthlyIncome: 'รายรับต่อเดือน',
     monthlyIncomeHint:
@@ -500,9 +514,6 @@ export const I18N: Record<Lang, I18nDict> = {
     needsWantsSavings: 'จำเป็น/ต้องการ/เงินออม',
     edit: 'แก้ไข',
     categories: 'หมวดหมู่',
-    iconColorPerCategory: 'ไอคอนและสีของแต่ละหมวดหมู่',
-    currency: 'สกุลเงิน',
-    thaiBaht: 'บาทไทย (฿)',
     appearance: 'ธีม',
     light: 'สว่าง',
     dark: 'มืด',
@@ -525,7 +536,6 @@ export const I18N: Record<Lang, I18nDict> = {
     taxTab: 'ภาษี',
     moneyMapEntryLabel: 'แผนที่เงินของฉัน',
     moneyMapEntryDesc: 'จดว่าเงินและเอกสารอยู่ที่ไหน ไว้ให้ครอบครัว',
-    moneyMapOpenBtn: 'เปิด',
     trendTab: 'แนวโน้ม',
     compareTab: 'เปรียบเทียบ',
     chartThisMonth: 'เดือนนี้',
@@ -753,6 +763,15 @@ export const I18N: Record<Lang, I18nDict> = {
       'Pick an icon and color for each of your budget categories.',
     saveCategories: 'Save categories',
     profileTitle: 'Profile',
+    editProfile: 'Edit profile',
+    addYourName: 'Add your name',
+    namePlaceholder: 'Name to show',
+    incomePlaceholder: 'e.g. 30,000',
+    notSet: 'Not set',
+    avatarColor: 'Avatar color',
+    moneyGroup: 'My money',
+    dataGroup: 'Data and connections',
+    displayGroup: 'Display',
     name: 'Name',
     monthlyIncome: 'Monthly income',
     monthlyIncomeHint:
@@ -761,9 +780,6 @@ export const I18N: Record<Lang, I18nDict> = {
     needsWantsSavings: 'Needs/Wants/Savings',
     edit: 'Edit',
     categories: 'Categories',
-    iconColorPerCategory: 'Icon & color per category',
-    currency: 'Currency',
-    thaiBaht: 'Thai Baht (฿)',
     appearance: 'Appearance',
     light: 'Light',
     dark: 'Dark',
@@ -786,7 +802,6 @@ export const I18N: Record<Lang, I18nDict> = {
     taxTab: 'Tax',
     moneyMapEntryLabel: 'My money map',
     moneyMapEntryDesc: 'Where your money and papers are, for your family',
-    moneyMapOpenBtn: 'Open',
     trendTab: 'Trend',
     compareTab: 'Compare',
     chartThisMonth: 'This month',

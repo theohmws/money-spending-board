@@ -22,6 +22,7 @@ import { ImportSettingsModal } from './ImportSettingsModal';
 import { LandingPage } from './LandingPage';
 import { MoneyMapPanel } from './MoneyMapPanel';
 import { ProfileModal } from './ProfileModal';
+import { ProfilePanel } from './ProfilePanel';
 import { RatioModal } from './RatioModal';
 import { TaxPanel } from './TaxPanel';
 import { TransactionList } from './TransactionList';
@@ -127,9 +128,10 @@ export const BoardCard = () => {
 
         {board.showApp && (
           <div className="flex flex-1 flex-col">
-            {/* Tax is worked out per year and the money map has no dates, so the
-                month and its balance would only get in the way there. */}
-            {board.activeTab !== 'tax' && board.activeTab !== 'map' && (
+            {/* The other pages aren't about one month, so its balance would only
+                get in the way there. */}
+            {(board.activeTab === 'overview' ||
+              board.activeTab === 'graph') && (
               <BoardHeader
                 t={board.t}
                 selectedMonth={board.selectedMonth}
@@ -223,6 +225,35 @@ export const BoardCard = () => {
                   {...board.moneyMap}
                   isOnline={board.isOnline}
                   offlineMessage={board.t.offlineBanner}
+                  backLabel={board.t.profileTitle}
+                  onBack={() => board.goToTab('profile')}
+                />
+              )}
+
+              {board.activeTab === 'profile' && (
+                <ProfilePanel
+                  t={board.t}
+                  headerAvatarBg={board.headerAvatarBg}
+                  headerAvatarInitial={board.headerAvatarInitial}
+                  profileName={board.profileName}
+                  userEmail={board.userEmail}
+                  monthlyIncomeLabel={board.monthlyIncomeLabel}
+                  profileRatioLabel={board.profileRatioLabel}
+                  openProfile={board.openProfile}
+                  goToTab={board.goToTab}
+                  openRatioModal={board.openRatioModal}
+                  openCategorySettings={board.openCategorySettings}
+                  openImportSettings={board.openImportSettings}
+                  openApiTokens={board.openApiTokens}
+                  canExportCsv={board.canExportCsv}
+                  exportCsv={board.exportCsv}
+                  lang={board.lang}
+                  toggleLang={board.toggleLang}
+                  theme={board.theme}
+                  setTheme={board.setTheme}
+                  palette={board.palette}
+                  setPalette={board.setPalette}
+                  signOut={handleSignOut}
                 />
               )}
             </main>
@@ -230,9 +261,8 @@ export const BoardCard = () => {
             <BottomNav
               t={board.t}
               activeTab={board.activeTab}
-              setActiveTab={board.setActiveTab}
+              goToTab={board.goToTab}
               openAddModal={board.openAddModal}
-              openProfile={board.openProfile}
               isOnline={board.isOnline}
             />
           </div>
@@ -310,25 +340,8 @@ export const BoardCard = () => {
         onProfileNameChange={board.onProfileNameChange}
         onProfileIncomeChange={board.onProfileIncomeChange}
         avatarSwatches={board.avatarSwatches}
-        headerAvatarInitial={board.headerAvatarInitial}
         saveProfile={board.saveProfile}
         profileSaveError={board.profileSaveError}
-        editSplitFromProfile={board.editSplitFromProfile}
-        openMoneyMap={board.openMoneyMap}
-        openCategorySettings={board.openCategorySettings}
-        openImportSettings={board.openImportSettings}
-        openApiTokens={board.openApiTokens}
-        canExportCsv={board.canExportCsv}
-        exportCsv={board.exportCsv}
-        profileRatioLabel={board.profileRatioLabel}
-        userEmail={board.userEmail}
-        theme={board.theme}
-        setTheme={board.setTheme}
-        palette={board.palette}
-        setPalette={board.setPalette}
-        lang={board.lang}
-        toggleLang={board.toggleLang}
-        signOut={handleSignOut}
       />
       <ImportPreviewModal
         t={board.t}

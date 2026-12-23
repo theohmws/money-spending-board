@@ -1,4 +1,4 @@
-import { Check, Plus } from 'lucide-react';
+import { Check, ChevronLeft, Plus } from 'lucide-react';
 
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +13,12 @@ import { MoneyMapItemModal } from './MoneyMapItemModal';
 import { MoneyMapLetter } from './MoneyMapLetter';
 
 type MoneyMap = ReturnType<typeof useMoneyMap>;
-type Props = MoneyMap & { isOnline: boolean; offlineMessage: string };
+type Props = MoneyMap & {
+  isOnline: boolean;
+  offlineMessage: string;
+  backLabel: string;
+  onBack: () => void;
+};
 
 const Figure = ({
   label,
@@ -142,6 +147,8 @@ export const MoneyMapPanel = (props: Props) => {
     letter,
     letterText,
     isOnline,
+    backLabel,
+    onBack,
   } = props;
   // A reload in the background keeps showing what's already here.
   const hasData = summary.count > 0 || loadStatus === 'ready';
@@ -149,6 +156,14 @@ export const MoneyMapPanel = (props: Props) => {
   return (
     <section className="flex flex-col gap-4">
       <div>
+        <Button
+          variant="ghost"
+          className="-ml-2.5 mb-1 h-11 text-muted-foreground"
+          onClick={onBack}
+        >
+          <ChevronLeft />
+          {backLabel}
+        </Button>
         <h2 className="text-base font-semibold">{mt.title}</h2>
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
           {mt.intro}

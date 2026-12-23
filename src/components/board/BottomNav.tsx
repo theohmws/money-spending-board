@@ -7,12 +7,7 @@ import { cn } from '@/utils/cn';
 
 type Props = Pick<
   ReturnType<typeof useSpendingBoard>,
-  | 't'
-  | 'activeTab'
-  | 'setActiveTab'
-  | 'openAddModal'
-  | 'openProfile'
-  | 'isOnline'
+  't' | 'activeTab' | 'goToTab' | 'openAddModal' | 'isOnline'
 >;
 
 const NavButton = ({
@@ -43,16 +38,10 @@ const NavButton = ({
 export const BottomNav = ({
   t,
   activeTab,
-  setActiveTab,
+  goToTab,
   openAddModal,
-  openProfile,
   isOnline,
 }: Props) => {
-  const goTo = (tab: typeof activeTab) => {
-    setActiveTab(tab);
-    window.scrollTo(0, 0);
-  };
-
   return (
     <nav
       aria-label={t.mainNavLabel}
@@ -63,13 +52,13 @@ export const BottomNav = ({
           icon={House}
           label={t.overviewTab}
           active={activeTab === 'overview'}
-          onClick={() => goTo('overview')}
+          onClick={() => goToTab('overview')}
         />
         <NavButton
           icon={ChartNoAxesColumn}
           label={t.graphTab}
           active={activeTab === 'graph'}
-          onClick={() => goTo('graph')}
+          onClick={() => goToTab('graph')}
         />
         <div className="flex flex-1 justify-center">
           <Button
@@ -85,14 +74,14 @@ export const BottomNav = ({
           icon={Receipt}
           label={t.taxTab}
           active={activeTab === 'tax'}
-          onClick={() => goTo('tax')}
+          onClick={() => goToTab('tax')}
         />
-        {/* The money map is opened from the profile, so it's lit from there. */}
+        {/* The money map is opened from the profile, so it's lit there too. */}
         <NavButton
           icon={User}
           label={t.profileTitle}
-          active={activeTab === 'map'}
-          onClick={openProfile}
+          active={activeTab === 'profile' || activeTab === 'map'}
+          onClick={() => goToTab('profile')}
         />
       </div>
     </nav>

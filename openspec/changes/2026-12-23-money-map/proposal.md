@@ -13,4 +13,4 @@ If the user is suddenly not around, their family has no list of where the money,
 
 ## Impact
 
-- Needs the `20261223160000_money_map_items.sql` migration applied before release. Until then the page shows its load error; the rest of the app is unaffected.
+- Adds the `20261223160000_money_map_items.sql` migration (applied to the Supabase project on 2026-12-23).
