@@ -109,7 +109,7 @@ export const LandingDemo = ({ t, lang, themeTokens }: Props) => {
       </div>
       <p className="text-sm text-muted-foreground">{t.landingDemoNote}</p>
 
-      <div className="mt-4 grid items-center gap-5 sm:grid-cols-2">
+      <div className="mt-4 grid items-start gap-5 sm:grid-cols-2">
         {/* A picture of the app: nothing in it can be focused or pressed, and
             the steps next to it say the same thing in words. */}
         <div
@@ -133,7 +133,7 @@ export const LandingDemo = ({ t, lang, themeTokens }: Props) => {
                 className="relative h-full overflow-hidden scroll-smooth motion-reduce:scroll-auto"
               >
                 <BoardHeader {...board.header} />
-                <div className="flex flex-col gap-5 px-4 pb-80 pt-5">
+                <div className="flex flex-col gap-5 px-4 pb-80 pt-5 sm:px-6">
                   <BudgetSplit {...board.budget} />
                   <div ref={listRef}>
                     <TransactionList {...board.list} />
