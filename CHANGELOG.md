@@ -1,3 +1,10 @@
+# [1.18.0](https://github.com/theohmws/money-spending-board/compare/v1.17.0...v1.18.0) (2026-12-23)
+
+
+### Features
+
+* clearer spending graph and shorter tax page ([9b30056](https://github.com/theohmws/money-spending-board/commit/9b300563605d8fb8111cdc819442786c4b576048))
+
 # [1.17.0](https://github.com/theohmws/money-spending-board/compare/v1.16.0...v1.17.0) (2026-12-23)
 
 
