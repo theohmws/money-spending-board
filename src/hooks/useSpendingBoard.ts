@@ -14,6 +14,7 @@ import {
 import { useDeviceCode } from '@/hooks/useDeviceCode';
 import { useI18n } from '@/hooks/useI18n';
 import { useImportCategoryRules } from '@/hooks/useImportCategoryRules';
+import { useMoneyMap } from '@/hooks/useMoneyMap';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useProfile } from '@/hooks/useProfile';
 import { useRatios } from '@/hooks/useRatios';
@@ -55,6 +56,8 @@ const SOURCE_LABELS: Record<string, string | ((t: I18nDict) => string)> = {
 
 // Same order as the 50/30/20 label next to the cards.
 const BUDGET_ORDER: CategoryId[] = ['needs', 'wants', 'savings'];
+
+export type BoardTab = 'overview' | 'graph' | 'tax' | 'profile' | 'map';
 
 export const TREND_MONTH_LIMIT_OPTIONS = [3, 6, 12, 15, 24] as const;
 export type TrendMonthLimit = (typeof TREND_MONTH_LIMIT_OPTIONS)[number];
@@ -104,6 +107,12 @@ export const useSpendingBoard = () => {
     txSlice.transactions,
     lang
   );
+  const moneyMapSlice = useMoneyMap(
+    clientRefLocal,
+    resolvedUserId,
+    lang,
+    locale
+  );
   const { deviceCode, onDeviceCodeChange } = useDeviceCode();
   const creditCardImportSlice = useCreditCardImport(
     t,
@@ -119,9 +128,7 @@ export const useSpendingBoard = () => {
     'all' | 'needsReview'
   >('all');
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'graph' | 'tax'>(
-    'overview'
-  );
+  const [activeTab, setActiveTab] = useState<BoardTab>('overview');
   const [activeGraphTab, setActiveGraphTab] = useState<'trend' | 'compare'>(
     'trend'
   );
@@ -146,6 +153,7 @@ export const useSpendingBoard = () => {
       boardSettingsSlice.load(client);
       apiTokensSlice.load(client);
       taxSlice.load(client);
+      moneyMapSlice.load(client);
     },
     [
       txSlice.load,
@@ -156,6 +164,7 @@ export const useSpendingBoard = () => {
       boardSettingsSlice.load,
       apiTokensSlice.load,
       taxSlice.load,
+      moneyMapSlice.load,
     ]
   );
 
@@ -187,7 +196,9 @@ export const useSpendingBoard = () => {
     boardSettingsSlice.clear();
     apiTokensSlice.clear();
     taxSlice.clear();
+    moneyMapSlice.clear();
     setShowApiTokens(false);
+    setActiveTab('overview');
   }, [
     authSignOut,
     txSlice.clear,
@@ -198,6 +209,7 @@ export const useSpendingBoard = () => {
     boardSettingsSlice.clear,
     apiTokensSlice.clear,
     taxSlice.clear,
+    moneyMapSlice.clear,
   ]);
 
   const toggleRuleInfo = useCallback(
@@ -234,7 +246,7 @@ export const useSpendingBoard = () => {
     categoryMeta,
     categoryMetaForm,
     showCategorySettings,
-    openCategorySettings: openCategorySettingsSlice,
+    openCategorySettings,
     closeCategorySettings,
     selectCategoryIcon,
     selectCategoryPalette,
@@ -314,7 +326,7 @@ export const useSpendingBoard = () => {
   const {
     importStatus,
     selectedSourceId,
-    openSourceStep,
+    openSourceStep: startImport,
     selectSource,
     importRows,
     parseError: importParseError,
@@ -331,32 +343,19 @@ export const useSpendingBoard = () => {
     isConfirming,
   } = creditCardImportSlice;
 
-  // Cross-domain actions: each touches two hooks (profile + ratios, or
-  // category-meta + profile), so they're composed here rather than in
-  // either slice.
-  const editSplitFromProfile = useCallback(() => {
-    closeProfile();
-    openRatioModal();
-  }, [closeProfile, openRatioModal]);
+  // Every page starts at its top, not at the last one's scroll position.
+  const goToTab = useCallback((tab: BoardTab) => {
+    setActiveTab(tab);
+    window.scrollTo(0, 0);
+  }, []);
 
-  const openCategorySettings = useCallback(() => {
-    openCategorySettingsSlice();
-    closeProfile();
-  }, [openCategorySettingsSlice, closeProfile]);
-
-  const openImportSettings = useCallback(() => {
-    setShowImportSettings(true);
-    closeProfile();
-  }, [closeProfile]);
+  const openImportSettings = useCallback(() => setShowImportSettings(true), []);
   const closeImportSettings = useCallback(
     () => setShowImportSettings(false),
     []
   );
 
-  const openApiTokens = useCallback(() => {
-    setShowApiTokens(true);
-    closeProfile();
-  }, [closeProfile]);
+  const openApiTokens = useCallback(() => setShowApiTokens(true), []);
   // Closing the modal also forgets any just-created plaintext token, so it
   // can't be shown again by reopening the modal.
   const closeApiTokens = useCallback(() => {
@@ -400,11 +399,6 @@ export const useSpendingBoard = () => {
     // Safari can still be reading the blob right after click().
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }, [transactions, t, lang]);
-
-  const startImport = useCallback(() => {
-    closeProfile();
-    openSourceStep();
-  }, [closeProfile, openSourceStep]);
 
   const groupsLocalized = useMemo(
     () =>
@@ -828,8 +822,9 @@ export const useSpendingBoard = () => {
     showRuleInfo,
     toggleRuleInfo,
     activeTab,
-    setActiveTab,
+    goToTab,
     tax: taxSlice,
+    moneyMap: moneyMapSlice,
     activeGraphTab,
     setActiveGraphTab,
     trendMonthLimit,
@@ -888,6 +883,7 @@ export const useSpendingBoard = () => {
     saveRatios,
     ratiosSaveError,
 
+    headerAvatarBg: profile.avatarColor || '#0E8F5F',
     headerAvatarInitial: profileInitial,
     showProfile,
     openProfile,
@@ -898,7 +894,11 @@ export const useSpendingBoard = () => {
     avatarSwatches,
     saveProfile,
     profileSaveError,
-    editSplitFromProfile,
+    profileName: profile.name.trim(),
+    monthlyIncomeLabel:
+      Number(profile.monthlyIncome) > 0
+        ? fmtMoney(Number(profile.monthlyIncome))
+        : null,
     profileRatioLabel: `${ratios.needs}/${ratios.wants}/${ratios.savings}`,
 
     openCategorySettings,
