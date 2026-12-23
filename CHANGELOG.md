@@ -1,3 +1,12 @@
+# [1.14.0](https://github.com/theohmws/money-spending-board/compare/v1.13.0...v1.14.0) (2026-12-23)
+
+
+### Features
+
+* **tax:** add clear-year and discard-changes buttons to the tax tab ([94732af](https://github.com/theohmws/money-spending-board/commit/94732af665e24e5071c065a8b4873e1f5aab15ec))
+* **tax:** baht inputs with thousands separators on the tax tab ([2e7f048](https://github.com/theohmws/money-spending-board/commit/2e7f048e98d8feb43da66fc61a193a8bde8d1e58))
+* **tax:** import a filed PND 90/91 PDF into the tax tab ([3dde5d3](https://github.com/theohmws/money-spending-board/commit/3dde5d31bfbe0984554a79f776ce6d2cba8229b9))
+
 # [1.13.0](https://github.com/theohmws/money-spending-board/compare/v1.12.0...v1.13.0) (2026-12-20)
 
 
