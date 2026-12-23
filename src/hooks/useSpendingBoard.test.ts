@@ -116,16 +116,25 @@ describe('useSpendingBoard', () => {
       const { result } = await renderBoard();
 
       act(() => {
-        result.current.setActiveTab('graph');
+        result.current.goToTab('graph');
       });
 
       expect(result.current.activeTab).toBe('graph');
     });
 
+    it('goes back to the overview after signing out', async () => {
+      const { result } = await renderBoard();
+      act(() => result.current.goToTab('profile'));
+      await act(async () => {
+        await result.current.signOut();
+      });
+      expect(result.current.activeTab).toBe('overview');
+    });
+
     it('does not persist tab selection across a fresh mount', async () => {
       const { result: firstResult } = await renderBoard();
       act(() => {
-        firstResult.current.setActiveTab('graph');
+        firstResult.current.goToTab('graph');
       });
       expect(firstResult.current.activeTab).toBe('graph');
 

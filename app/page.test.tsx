@@ -151,6 +151,7 @@ describe('Index page', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'โปรไฟล์' }));
       fireEvent.click(await screen.findByRole('tab', { name: 'English' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Overview' }));
 
       expect(screen.getByText('Recent activity')).toBeInTheDocument();
     });
