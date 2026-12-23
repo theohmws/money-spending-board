@@ -37,6 +37,7 @@ const caretFor = (formatted: string, significant: number) => {
 type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
   value: string;
   onValueChange: (raw: string) => void;
+  large?: boolean;
 };
 
 // Baht amount field: shows ฿ and thousands separators while typing, hands
@@ -44,6 +45,7 @@ type Props = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
 export const MoneyInput = ({
   value,
   onValueChange,
+  large = false,
   className,
   ...props
 }: Props) => {
@@ -60,7 +62,12 @@ export const MoneyInput = ({
 
   return (
     <div className="relative w-full">
-      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+      <span
+        className={cn(
+          'pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground',
+          large ? 'text-3xl font-semibold' : 'text-sm'
+        )}
+      >
         ฿
       </span>
       <Input
@@ -75,7 +82,13 @@ export const MoneyInput = ({
           );
           onValueChange(cleanMoney(typed));
         }}
-        className={cn('pl-6 tabular-nums', className)}
+        className={cn(
+          'tabular-nums',
+          large
+            ? 'h-16 pl-10 text-4xl font-semibold placeholder:text-muted-foreground/40 md:text-4xl'
+            : 'pl-6',
+          className
+        )}
         {...props}
       />
     </div>

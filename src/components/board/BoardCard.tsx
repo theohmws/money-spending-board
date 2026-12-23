@@ -173,6 +173,7 @@ export const BoardCard = () => {
                   <TransactionList
                     t={board.t}
                     transactionRows={board.transactionRows}
+                    needsReviewCount={board.needsReviewCount}
                     transactionFilter={board.transactionFilter}
                     setTransactionFilter={board.setTransactionFilter}
                     badgeColors={board.badgeColors}
@@ -271,6 +272,7 @@ export const BoardCard = () => {
         onTxDateChange={board.onTxDateChange}
         categoryOptions={board.categoryOptions}
         saveTransaction={board.saveTransaction}
+        deleteEditingTx={board.deleteEditingTx}
         saveError={board.saveError}
         amountMissing={board.amountMissing}
         isSaving={board.isSaving}

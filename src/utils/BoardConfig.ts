@@ -285,10 +285,16 @@ export type I18nDict = {
   undoLabel: string;
   undoDeleteError: string;
   loadError: string;
+  notePlaceholder: string;
+  importShortLabel: string;
+  needsReviewCount: string;
+  reviewAllDone: string;
+  reviewNowLabel: string;
+  showAllLabel: string;
+  markReviewedLabel: string;
   retryLabel: string;
   deleteTransactionError: string;
   noCompareData: string;
-  importEntryLabel: string;
   importSettingsEntryLabel: string;
   importSettingsEntryDesc: string;
   importSourceStepTitle: string;
@@ -314,9 +320,6 @@ export type I18nDict = {
   importCancelBtn: string;
   importSaveError: string;
   needsReviewBadgeAriaSuffix: string;
-  needsReviewFilterLabel: string;
-  needsReviewFilterHint: string;
-  allTransactionsFilterLabel: string;
   importedBadgeLabel: string;
   importSettingsTitle: string;
   categoryRulesTitle: string;
@@ -532,12 +535,18 @@ export const I18N: Record<Lang, I18nDict> = {
     transactionDeleted: 'ลบ “{note}” แล้ว',
     undoLabel: 'เลิกทำ',
     undoDeleteError: 'กู้คืนรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+    notePlaceholder: 'เช่น ค่ากาแฟ (ไม่ใส่ก็ได้)',
+    importShortLabel: 'นำเข้า PDF',
+    needsReviewCount: 'รอตรวจสอบ {n} รายการ',
+    reviewAllDone: 'ตรวจครบแล้ว',
+    reviewNowLabel: 'ตรวจเลย',
+    showAllLabel: 'ดูทั้งหมด',
+    markReviewedLabel: 'ถูกต้อง',
     loadError: 'โหลดรายการไม่สำเร็จ ข้อมูลของคุณยังอยู่ ลองโหลดใหม่อีกครั้ง',
     retryLabel: 'ลองใหม่',
     saveTransactionError: 'บันทึกรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
     deleteTransactionError: 'ลบรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
     noCompareData: 'ยังไม่มีรายจ่ายในเดือนนี้หรือเดือนที่แล้ว',
-    importEntryLabel: 'นำเข้าจาก PDF',
     importSettingsEntryLabel: 'ตั้งค่าการนำเข้า',
     importSettingsEntryDesc: 'คำที่ใช้เดาหมวดหมู่ และสีของป้ายกำกับ',
     importSourceStepTitle: 'เลือกธนาคาร',
@@ -564,10 +573,6 @@ export const I18N: Record<Lang, I18nDict> = {
     importCancelBtn: 'ยกเลิก',
     importSaveError: 'นำเข้ารายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
     needsReviewBadgeAriaSuffix: 'รอตรวจสอบ',
-    needsReviewFilterLabel: 'รอตรวจสอบ',
-    needsReviewFilterHint:
-      'รายการที่นำเข้ามาแล้วยังไม่ได้ตรวจสอบ จะมีแถบสีทางซ้ายของแถวกำกับไว้',
-    allTransactionsFilterLabel: 'ทั้งหมด',
     importedBadgeLabel: 'นำเข้า',
     importSettingsTitle: 'ตั้งค่าการนำเข้า',
     categoryRulesTitle: 'คำสำหรับเดาหมวดหมู่',
@@ -786,6 +791,13 @@ export const I18N: Record<Lang, I18nDict> = {
     offlineBanner:
       'You’re offline — changes won’t be saved until you’re back online.',
     savingLabel: 'Saving…',
+    notePlaceholder: 'e.g. coffee (optional)',
+    importShortLabel: 'Import PDF',
+    needsReviewCount: '{n} to review',
+    reviewAllDone: 'All reviewed',
+    reviewNowLabel: 'Review now',
+    showAllLabel: 'Show all',
+    markReviewedLabel: 'Correct',
     amountRequired: 'Enter an amount before saving',
     transactionDeleted: 'Deleted “{note}”',
     undoLabel: 'Undo',
@@ -797,7 +809,6 @@ export const I18N: Record<Lang, I18nDict> = {
     deleteTransactionError:
       'Could not delete the transaction. Please try again.',
     noCompareData: 'No spending recorded for this month or last month yet.',
-    importEntryLabel: 'Import from PDF',
     importSettingsEntryLabel: 'Import settings',
     importSettingsEntryDesc: 'Category-guess keywords and badge colors',
     importSourceStepTitle: 'Choose your bank',
@@ -824,10 +835,6 @@ export const I18N: Record<Lang, I18nDict> = {
     importCancelBtn: 'Cancel',
     importSaveError: 'Could not import the transactions. Please try again.',
     needsReviewBadgeAriaSuffix: 'needs review',
-    needsReviewFilterLabel: 'Needs review',
-    needsReviewFilterHint:
-      'Imported transactions you haven’t reviewed yet — marked with a stripe on the left of the row.',
-    allTransactionsFilterLabel: 'All',
     importedBadgeLabel: 'Imported',
     importSettingsTitle: 'Import settings',
     categoryRulesTitle: 'Category-guess keywords',
