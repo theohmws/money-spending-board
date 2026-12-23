@@ -4,6 +4,24 @@ import type { Transaction } from '@/utils/BoardConfig';
 
 import { useTaxPlanner } from './useTaxPlanner';
 
+jest.mock('@/utils/importParsers/extractPdfText', () => ({
+  extractPdfText: jest.fn(),
+}));
+const { extractPdfText } = jest.requireMock(
+  '@/utils/importParsers/extractPdfText'
+);
+
+const FORM_TEXT = [
+  'ปีภาษี 2568',
+  '2568 ภ.ง.ด.91',
+  '( ร้อยละ 50 ของ 3. แต่ไม่เกินที่กฎหมายกำหนด) 100,000.00',
+  '5. คงเหลือ (3. - 4.) 500,000.00',
+  '12. ภาษีคำนวณจากเงินได้สุทธิตาม 11. 21,000.00',
+  '15. หัก ü ภาษีเงินได้หัก ณ ที่จ่าย 30,000.00',
+  '12. เงินสมทบกองทุนประกันสังคม 9,000.00',
+  '19. ค่าซื้อหน่วยลงทุนในกองทุนรวมไทยเพื่อความยั่งยืนแบบพิเศษ (Thai ESGX) 1,000.00',
+].join('\n');
+
 const makeClient = (tax: unknown = null) => {
   const maybeSingle = jest
     .fn()
@@ -116,5 +134,71 @@ describe('useTaxPlanner', () => {
       tax: { '2569': { ...saved['2569'], withheld: 500 } },
     });
     expect(result.current.saveState).toBe('saved');
+  });
+
+  it('fills the form for the year on an imported PND 91, without saving', async () => {
+    extractPdfText.mockResolvedValue(FORM_TEXT);
+    const { client, upsert } = makeClient();
+    const { result } = render(client);
+    await act(async () => {
+      await result.current.importTaxForm(new File([''], 'pnd91.pdf'));
+    });
+    expect(result.current.taxYear).toBe(2568);
+    expect(result.current.incomeOverride).toBe('600000');
+    expect(result.current.withheld).toBe('30000');
+    expect(
+      result.current.deductionRows.find((r) => r.id === 'socialSecurity')!.value
+    ).toBe('9000');
+    expect(result.current.importState).toBe('done');
+    expect(result.current.importMessages).toEqual([
+      'นำเข้าข้อมูลจาก ภ.ง.ด.91 ปีภาษี 2568 แล้ว ตรวจตัวเลขแล้วกดบันทึก',
+      'ภาษีตามแบบที่ยื่น: ฿21,000.00',
+      'รายการที่ยังไม่รองรับ ต้องเช็คเอง: Thai ESGX',
+    ]);
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it('reports a password-protected PDF', async () => {
+    extractPdfText.mockImplementation(async (_file: File, opts: any) => {
+      opts.onPassword(() => {}, false);
+      throw new Error('cancelled');
+    });
+    const { client } = makeClient();
+    const { result } = render(client);
+    await act(async () => {
+      await result.current.importTaxForm(new File([''], 'x.pdf'));
+    });
+    expect(result.current.importState).toBe('error');
+    expect(result.current.importMessages).toEqual([
+      'ไฟล์นี้มีรหัสผ่าน กรุณาใช้ไฟล์ที่ไม่มีรหัสผ่าน',
+    ]);
+  });
+
+  it('clears the year and can discard back to what is saved', async () => {
+    const saved = {
+      '2569': {
+        deductions: { rmf: 10_000 },
+        withheld: 500,
+        hasNonEarningSpouse: false,
+        incomeOverride: null,
+      },
+    };
+    const { client } = makeClient(saved);
+    const { result } = render(client);
+    await act(async () => {
+      result.current.load(client as any);
+      await Promise.resolve();
+    });
+    expect(result.current.isDirty).toBe(false);
+    expect(result.current.isEmpty).toBe(false);
+
+    act(() => result.current.clearYear());
+    expect(result.current.isEmpty).toBe(true);
+    expect(result.current.isDirty).toBe(true);
+    expect(result.current.withheld).toBe('');
+
+    act(() => result.current.discardChanges());
+    expect(result.current.isDirty).toBe(false);
+    expect(result.current.withheld).toBe('500');
   });
 });

@@ -6,6 +6,8 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { BoardSupabaseClient } from '@/hooks/useAuthSession';
 import type { Lang, Transaction } from '@/utils/BoardConfig';
 import { fmtMoney } from '@/utils/boardHelpers';
+import { extractPdfText } from '@/utils/importParsers/extractPdfText';
+import { parseTaxForm } from '@/utils/importParsers/pnd91';
 import { DEDUCTION_FIELDS, TAX_I18N } from '@/utils/taxI18n';
 import type { DeductionId } from '@/utils/thaiTax';
 import {
@@ -98,6 +100,11 @@ export const useTaxPlanner = (
     'idle' | 'saving' | 'saved' | 'error'
   >('idle');
 
+  const [importState, setImportState] = useState<
+    'idle' | 'reading' | 'done' | 'error'
+  >('idle');
+  const [importMessages, setImportMessages] = useState<string[]>([]);
+
   const load = useCallback((client: BoardSupabaseClient) => {
     client
       .from('board_settings')
@@ -113,6 +120,8 @@ export const useTaxPlanner = (
   }, []);
 
   const clear = useCallback(() => {
+    setImportState('idle');
+    setImportMessages([]);
     setTaxData({});
     setForm(EMPTY_FORM);
     setSaveState('idle');
@@ -159,13 +168,14 @@ export const useTaxPlanner = (
       currentTaxYear(),
       ...Object.keys(TAX_RULES).map(Number),
       ...Object.keys(taxData).map(Number),
+      taxYear,
     ]);
     transactions.forEach((tx) => {
       const y = Number(tx.date.slice(0, 4));
       if (y) years.add(y + 543);
     });
     return [...years].sort((a, b) => b - a);
-  }, [taxData, transactions]);
+  }, [taxData, taxYear, transactions]);
 
   const setDeduction = useCallback((id: DeductionId, value: string) => {
     setForm((prev) => ({
@@ -207,6 +217,87 @@ export const useTaxPlanner = (
     setForm((prev) => ({ ...prev, hasNonEarningSpouse: checked }));
     setSaveState('idle');
   }, []);
+
+  // Fills the form for the form's own tax year from a filed ภ.ง.ด.90/91
+  // PDF. Read in the browser only: the file holds the taxpayer's ID and is
+  // never uploaded. Nothing is saved until the user presses Save.
+  const importTaxForm = useCallback(
+    async (file: File) => {
+      setImportState('reading');
+      setImportMessages([]);
+      let hadPassword = false;
+      try {
+        const text = await extractPdfText(file, {
+          onPassword: (submit) => {
+            hadPassword = true;
+            submit(null);
+          },
+        });
+        const parsed = parseTaxForm(text);
+        if (!parsed) {
+          setImportState('error');
+          setImportMessages([tt.importNotForm]);
+          return;
+        }
+        const deductions: TaxForm['deductions'] = {};
+        Object.entries(parsed.deductions).forEach(([id, v]) => {
+          deductions[id as DeductionId] = String(v);
+        });
+        taxYearRef.current = parsed.taxYear;
+        setTaxYearState(parsed.taxYear);
+        setForm({
+          deductions,
+          withheld: parsed.withheld ? String(parsed.withheld) : '',
+          hasNonEarningSpouse: parsed.hasNonEarningSpouse,
+          incomeOverride: parsed.income === null ? '' : String(parsed.income),
+        });
+        setSaveState('idle');
+        setImportState('done');
+        setImportMessages(
+          [
+            tt.importDone(parsed.formType, parsed.taxYear),
+            parsed.taxOnForm === null
+              ? null
+              : tt.importTaxOnForm(fmtMoney(parsed.taxOnForm)),
+            parsed.unsupported.length
+              ? tt.importUnsupported(parsed.unsupported.join(', '))
+              : null,
+          ].filter((m): m is string => m !== null)
+        );
+      } catch {
+        setImportState('error');
+        setImportMessages([hadPassword ? tt.importPassword : tt.importError]);
+      }
+    },
+    [tt]
+  );
+
+  // Empties this year's form; like any edit, it only sticks once saved.
+  const clearYear = useCallback(() => {
+    setForm(EMPTY_FORM);
+    setSaveState('idle');
+    setImportState('idle');
+    setImportMessages([]);
+  }, []);
+
+  // Back to what's saved for this year (undoes edits and an import).
+  const discardChanges = useCallback(() => {
+    setForm(toForm(taxData[String(taxYearRef.current)]));
+    setSaveState('idle');
+    setImportState('idle');
+    setImportMessages([]);
+  }, [taxData]);
+
+  const isDirty = useMemo(
+    () =>
+      JSON.stringify(data) !==
+      JSON.stringify(toData(toForm(taxData[String(taxYear)]))),
+    [data, taxData, taxYear]
+  );
+  const isEmpty = useMemo(
+    () => JSON.stringify(data) === JSON.stringify(toData(EMPTY_FORM)),
+    [data]
+  );
 
   const saveTax = useCallback(async () => {
     const client = clientRef.current;
@@ -256,6 +347,13 @@ export const useTaxPlanner = (
       refundKind,
       refundLabel: fmtMoney(Math.abs(result.refund)),
     },
+    clearYear,
+    discardChanges,
+    isDirty,
+    isEmpty,
+    importTaxForm,
+    importState,
+    importMessages,
     saveTax,
     saveState,
     load,
