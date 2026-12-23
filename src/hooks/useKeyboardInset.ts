@@ -17,16 +17,23 @@ export const keyboardInset = (
   return hidden >= MIN_KEYBOARD_PX ? hidden : 0;
 };
 
-// How much of the bottom of the page the on-screen keyboard covers. Phones
-// lay the keyboard over the page, so a sheet fixed to the bottom would sit
-// behind it without this.
+// inset: how much of the bottom of the page the on-screen keyboard covers.
+// Phones lay the keyboard over the page, so a sheet fixed to the bottom would
+// sit behind it without this.
+// height: how much of the page is left to see. Not the same as the page minus
+// the inset: iOS may also scroll the visible part down to the focused field,
+// which brings the inset back to 0 while the keyboard is still open.
 export const useKeyboardInset = () => {
   const [inset, setInset] = useState(0);
+  const [height, setHeight] = useState<number | null>(null);
 
   useEffect(() => {
     const viewport = window.visualViewport;
     if (!viewport) return undefined;
-    const update = () => setInset(keyboardInset(window.innerHeight, viewport));
+    const update = () => {
+      setInset(keyboardInset(window.innerHeight, viewport));
+      setHeight(viewport.scale > 1.01 ? null : Math.round(viewport.height));
+    };
     update();
     viewport.addEventListener('resize', update);
     viewport.addEventListener('scroll', update);
@@ -36,5 +43,5 @@ export const useKeyboardInset = () => {
     };
   }, []);
 
-  return inset;
+  return { inset, height };
 };
