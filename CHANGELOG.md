@@ -1,3 +1,11 @@
+# [1.17.0](https://github.com/theohmws/money-spending-board/compare/v1.16.0...v1.17.0) (2026-12-23)
+
+
+### Features
+
+* **money-map:** add a money map tab with a family letter ([d2e1ae6](https://github.com/theohmws/money-spending-board/commit/d2e1ae6fa3142e24d1c0b58c471cac1931b38f6a))
+* **profile:** turn the profile dialog into a grouped settings page ([4bc5ab4](https://github.com/theohmws/money-spending-board/commit/4bc5ab4603e9bd43f3dc3cb5a9ee34cae272def7))
+
 # [1.16.0](https://github.com/theohmws/money-spending-board/compare/v1.15.0...v1.16.0) (2026-12-23)
 
 
