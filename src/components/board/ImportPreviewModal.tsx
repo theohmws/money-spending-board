@@ -32,6 +32,7 @@ type Props = Pick<
   | 'editRowDescription'
   | 'editRowCategory'
   | 'confirmImport'
+  | 'isConfirming'
   | 'categoryChoices'
 >;
 
@@ -51,6 +52,7 @@ export const ImportPreviewModal = ({
   editRowDescription,
   editRowCategory,
   confirmImport,
+  isConfirming,
   categoryChoices,
 }: Props) => {
   const passwordInputRef = useRef<HTMLInputElement>(null);
@@ -264,9 +266,9 @@ export const ImportPreviewModal = ({
                   size="lg"
                   className="flex-1"
                   onClick={confirmImport}
-                  disabled={includedCount === 0}
+                  disabled={includedCount === 0 || isConfirming}
                 >
-                  {t.importConfirmBtn}
+                  {isConfirming ? t.savingLabel : t.importConfirmBtn}
                 </Button>
               </div>
             )}

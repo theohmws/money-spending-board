@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { BoardSupabaseClient } from '@/hooks/useAuthSession';
 import type {
@@ -10,7 +10,7 @@ import type {
   Transaction,
   TxType,
 } from '@/utils/BoardConfig';
-import { monthKey, todayStr, uid } from '@/utils/boardHelpers';
+import { localDateStr, monthKey, todayStr, uid } from '@/utils/boardHelpers';
 
 type TxForm = {
   amount: string;
@@ -26,6 +26,11 @@ type TxForm = {
 // than TRANSACTIONS_PAGE_SIZE can't end the loop early), until a page is
 // empty. `id` breaks ties between same-date rows so pages never overlap.
 export const TRANSACTIONS_PAGE_SIZE = 1000;
+
+// How long a deleted transaction can be brought back.
+export const UNDO_DELETE_MS = 8000;
+
+type DeletedTx = { tx: Transaction; index: number };
 
 export const fetchAllTransactions = async (
   client: BoardSupabaseClient
@@ -52,11 +57,21 @@ export const useTransactions = (
   locale: string
 ) => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'error'>(
+    'loading'
+  );
+  const loadSeqRef = useRef(0);
   const [selectedMonth, setSelectedMonth] = useState(todayStr().slice(0, 7));
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingTxId, setEditingTxId] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [amountMissing, setAmountMissing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  // State only disables the button on the next render; the ref also stops a
+  // second tap that lands before then.
+  const savingRef = useRef(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deletedTx, setDeletedTx] = useState<DeletedTx | null>(null);
   const [txType, setTxType] = useState<TxType>('expense');
   const [txForm, setTxForm] = useState<TxForm>({
     amount: '',
@@ -66,12 +81,33 @@ export const useTransactions = (
   });
 
   const load = useCallback((client: BoardSupabaseClient) => {
+    loadSeqRef.current += 1;
+    const seq = loadSeqRef.current;
+    setLoadStatus('loading');
     fetchAllTransactions(client).then((rows) => {
+      // A newer load (or a sign-out) has replaced this one.
+      if (seq !== loadSeqRef.current) return;
       if (rows) setTransactions(rows);
+      setLoadStatus(rows ? 'ready' : 'error');
     });
   }, []);
 
-  const clear = useCallback(() => setTransactions([]), []);
+  const retryLoad = useCallback(() => {
+    if (clientRef.current) load(clientRef.current);
+  }, [clientRef, load]);
+
+  const clear = useCallback(() => {
+    loadSeqRef.current += 1;
+    setTransactions([]);
+    setDeletedTx(null);
+    setLoadStatus('loading');
+  }, []);
+
+  useEffect(() => {
+    if (!deletedTx) return undefined;
+    const timer = setTimeout(() => setDeletedTx(null), UNDO_DELETE_MS);
+    return () => clearTimeout(timer);
+  }, [deletedTx]);
 
   const onMonthChange = useCallback(
     (value: string) => setSelectedMonth(value),
@@ -90,7 +126,7 @@ export const useTransactions = (
       const d = new Date(now);
       d.setDate(1);
       d.setMonth(d.getMonth() - i);
-      monthSet.add(d.toISOString().slice(0, 7));
+      monthSet.add(monthKey(localDateStr(d)));
     }
     transactions.forEach((tx) => monthSet.add(monthKey(tx.date)));
 
@@ -121,6 +157,7 @@ export const useTransactions = (
     setTxType('expense');
     setTxForm({ amount: '', note: '', category: 'needs', date: todayStr() });
     setSaveError(null);
+    setAmountMissing(false);
     setShowAddModal(true);
   }, []);
   const openEditModal = useCallback((tx: Transaction) => {
@@ -133,6 +170,7 @@ export const useTransactions = (
       date: tx.date,
     });
     setSaveError(null);
+    setAmountMissing(false);
     setShowAddModal(true);
   }, []);
   const closeAddModal = useCallback(() => {
@@ -140,10 +178,10 @@ export const useTransactions = (
     setEditingTxId(null);
     setSaveError(null);
   }, []);
-  const onTxAmountChange = useCallback(
-    (value: string) => setTxForm((prev) => ({ ...prev, amount: value })),
-    []
-  );
+  const onTxAmountChange = useCallback((value: string) => {
+    setAmountMissing(false);
+    setTxForm((prev) => ({ ...prev, amount: value }));
+  }, []);
   const onTxNoteChange = useCallback(
     (value: string) => setTxForm((prev) => ({ ...prev, note: value })),
     []
@@ -169,19 +207,50 @@ export const useTransactions = (
           .delete()
           .eq('id', id);
         if (error) throw error;
-        setTransactions((prev) => prev.filter((tx) => tx.id !== id));
+        const index = transactions.findIndex((tx) => tx.id === id);
+        const tx = transactions[index];
+        setTransactions((prev) => prev.filter((row) => row.id !== id));
+        if (tx) setDeletedTx({ tx, index });
       } catch (err) {
         setDeleteError(
           err instanceof Error ? err.message : t.deleteTransactionError
         );
       }
     },
-    [clientRef, t]
+    [clientRef, t, transactions]
   );
+
+  // The row is already gone from the database, so undo inserts it again with
+  // its original id and every other column.
+  const undoDelete = useCallback(async () => {
+    const client = clientRef.current;
+    if (!client || !userId || !deletedTx) return;
+
+    const { tx, index } = deletedTx;
+    setDeletedTx(null);
+    setDeleteError(null);
+    const { error } = await client
+      .from('transactions')
+      .insert({ ...tx, user_id: userId })
+      .select();
+    if (error) {
+      setDeleteError(t.undoDeleteError);
+      setDeletedTx(deletedTx);
+      return;
+    }
+    setTransactions((prev) => [
+      ...prev.slice(0, index),
+      tx,
+      ...prev.slice(index),
+    ]);
+  }, [clientRef, deletedTx, t, userId]);
 
   const saveTransaction = useCallback(async () => {
     const amount = parseFloat(txForm.amount);
-    if (!amount || amount <= 0) return;
+    if (!amount || amount <= 0) {
+      setAmountMissing(true);
+      return;
+    }
 
     // Editing an existing row never touches its `source` (the update below
     // simply omits the column), but always clears `needs_review` — opening
@@ -203,8 +272,10 @@ export const useTransactions = (
     };
 
     const client = clientRef.current;
-    if (!client || !userId) return;
+    if (!client || !userId || savingRef.current) return;
 
+    savingRef.current = true;
+    setIsSaving(true);
     setSaveError(null);
     try {
       const { data, error } = editingTxId
@@ -237,6 +308,9 @@ export const useTransactions = (
       setShowAddModal(false);
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : t.saveTransactionError);
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
     }
   }, [clientRef, editingTxId, t, transactions, txForm, txType, userId]);
 
@@ -304,9 +378,15 @@ export const useTransactions = (
     onTxCategoryChange,
     saveTransaction,
     saveError,
+    amountMissing,
+    isSaving,
     bulkInsertTransactions,
     deleteTx,
     deleteError,
+    deletedNote: deletedTx?.tx.note ?? null,
+    undoDelete,
+    loadStatus,
+    retryLoad,
     load,
     clear,
   };

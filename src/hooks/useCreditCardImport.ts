@@ -162,6 +162,10 @@ export const useCreditCardImport = (
     if (password === null) setImportStatus('idle');
   }, []);
 
+  // Same double-tap guard as useTransactions.saveTransaction.
+  const confirmingRef = useRef(false);
+  const [isConfirming, setIsConfirming] = useState(false);
+
   const cancelImport = useCallback(() => {
     setImportStatus('idle');
     setImportRows([]);
@@ -196,7 +200,9 @@ export const useCreditCardImport = (
 
   const confirmImport = useCallback(async () => {
     const included = importRows.filter((row) => row.included);
-    if (included.length === 0) return;
+    if (included.length === 0 || confirmingRef.current) return;
+    confirmingRef.current = true;
+    setIsConfirming(true);
 
     const sourceTag =
       IMPORT_SOURCES.find((s) => s.id === selectedSourceId)?.sourceTag ??
@@ -215,6 +221,8 @@ export const useCreditCardImport = (
         needs_review: !row.edited,
       }))
     );
+    confirmingRef.current = false;
+    setIsConfirming(false);
 
     if (error) {
       setImportError(error);
@@ -241,5 +249,6 @@ export const useCreditCardImport = (
     editRowDescription,
     editRowCategory,
     confirmImport,
+    isConfirming,
   };
 };

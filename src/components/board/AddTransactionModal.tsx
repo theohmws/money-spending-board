@@ -26,6 +26,8 @@ type Props = Pick<
   | 'categoryOptions'
   | 'saveTransaction'
   | 'saveError'
+  | 'amountMissing'
+  | 'isSaving'
   | 'isOnline'
 >;
 
@@ -43,10 +45,13 @@ export const AddTransactionModal = ({
   categoryOptions,
   saveTransaction,
   saveError,
+  amountMissing,
+  isSaving,
   isOnline,
 }: Props) => {
   const isExpense = txType === 'expense';
   const isEditing = editingTxId !== null;
+  const saveLabel = isEditing ? t.updateTransactionBtn : t.saveTransactionBtn;
 
   return (
     <Dialog
@@ -81,8 +86,19 @@ export const AddTransactionModal = ({
             value={txForm.amount}
             onChange={(e) => onTxAmountChange(e.target.value)}
             placeholder="0.00"
+            aria-invalid={amountMissing}
+            aria-describedby={amountMissing ? 'tx-amount-error' : undefined}
             className="h-10 text-lg tabular-nums"
           />
+          {amountMissing && (
+            <div
+              id="tx-amount-error"
+              role="alert"
+              className="text-sm text-destructive"
+            >
+              {t.amountRequired}
+            </div>
+          )}
         </div>
 
         {isExpense && (
@@ -141,8 +157,12 @@ export const AddTransactionModal = ({
           </Alert>
         )}
 
-        <Button size="lg" onClick={saveTransaction} disabled={!isOnline}>
-          {isEditing ? t.updateTransactionBtn : t.saveTransactionBtn}
+        <Button
+          size="lg"
+          onClick={saveTransaction}
+          disabled={!isOnline || isSaving}
+        >
+          {isSaving ? t.savingLabel : saveLabel}
         </Button>
       </DialogContent>
     </Dialog>

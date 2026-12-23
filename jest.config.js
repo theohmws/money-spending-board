@@ -1,5 +1,8 @@
 const nextJest = require('next/jest');
 
+// The app is used in Thailand; a UTC test run would hide local-date bugs.
+process.env.TZ = 'Asia/Bangkok';
+
 const createJestConfig = nextJest({
   // Provide the path to your Next.js app to load next.config.js and .env files in your test environment
   dir: './',

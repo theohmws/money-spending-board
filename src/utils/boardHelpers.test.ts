@@ -3,7 +3,18 @@ import {
   previousMonthKey,
   slipLinkAvailable,
   slipShortcutUrl,
+  todayStr,
 } from '@/utils/boardHelpers';
+
+describe('todayStr', () => {
+  afterEach(() => jest.useRealTimers());
+
+  // jest.config.js pins the time zone to Asia/Bangkok.
+  it('uses the local calendar day, not the UTC one, after midnight', () => {
+    jest.useFakeTimers().setSystemTime(new Date('2026-12-31T18:30:00Z'));
+    expect(todayStr()).toBe('2027-01-01');
+  });
+});
 
 describe('slipShortcutUrl', () => {
   it('encodes the shortcut name and photo timestamp', () => {

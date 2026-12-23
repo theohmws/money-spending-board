@@ -277,8 +277,14 @@ export const useSpendingBoard = () => {
     onTxCategoryChange,
     saveTransaction,
     saveError,
+    amountMissing,
+    isSaving,
     deleteTx,
     deleteError,
+    deletedNote,
+    undoDelete,
+    loadStatus,
+    retryLoad,
   } = txSlice;
 
   const {
@@ -332,6 +338,7 @@ export const useSpendingBoard = () => {
     editRowDescription,
     editRowCategory,
     confirmImport,
+    isConfirming,
   } = creditCardImportSlice;
 
   // Cross-domain actions: each touches two hooks (profile + ratios, or
@@ -830,6 +837,10 @@ export const useSpendingBoard = () => {
     transactionFilter,
     setTransactionFilter,
     deleteError,
+    deletedNote,
+    undoDelete,
+    loadStatus,
+    retryLoad,
     monthlyTotals,
     compareRows,
 
@@ -846,6 +857,8 @@ export const useSpendingBoard = () => {
     categoryOptions,
     saveTransaction,
     saveError,
+    amountMissing,
+    isSaving,
 
     showRatioModal,
     openRatioModal,
@@ -927,6 +940,7 @@ export const useSpendingBoard = () => {
     editRowDescription,
     editRowCategory,
     confirmImport,
+    isConfirming,
     importError,
   };
 };

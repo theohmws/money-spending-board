@@ -269,6 +269,13 @@ export type I18nDict = {
   monthsUnit: string;
   offlineBanner: string;
   saveTransactionError: string;
+  savingLabel: string;
+  amountRequired: string;
+  transactionDeleted: string;
+  undoLabel: string;
+  undoDeleteError: string;
+  loadError: string;
+  retryLabel: string;
   deleteTransactionError: string;
   noCompareData: string;
   importEntryLabel: string;
@@ -498,6 +505,13 @@ export const I18N: Record<Lang, I18nDict> = {
     monthsUnit: 'เดือน',
     offlineBanner:
       'ออฟไลน์อยู่ — การเปลี่ยนแปลงจะไม่ถูกบันทึกจนกว่าจะกลับมาออนไลน์',
+    savingLabel: 'กำลังบันทึก…',
+    amountRequired: 'ใส่จำนวนเงินก่อนบันทึก',
+    transactionDeleted: 'ลบ “{note}” แล้ว',
+    undoLabel: 'เลิกทำ',
+    undoDeleteError: 'กู้คืนรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+    loadError: 'โหลดรายการไม่สำเร็จ ข้อมูลของคุณยังอยู่ ลองโหลดใหม่อีกครั้ง',
+    retryLabel: 'ลองใหม่',
     saveTransactionError: 'บันทึกรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
     deleteTransactionError: 'ลบรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
     noCompareData: 'ยังไม่มีรายจ่ายในเดือนนี้หรือเดือนที่แล้ว',
@@ -737,6 +751,14 @@ export const I18N: Record<Lang, I18nDict> = {
     monthsUnit: 'months',
     offlineBanner:
       'You’re offline — changes won’t be saved until you’re back online.',
+    savingLabel: 'Saving…',
+    amountRequired: 'Enter an amount before saving',
+    transactionDeleted: 'Deleted “{note}”',
+    undoLabel: 'Undo',
+    undoDeleteError: 'Could not restore the transaction. Please try again.',
+    loadError:
+      'Could not load your transactions. Your data is safe; try again.',
+    retryLabel: 'Try again',
     saveTransactionError: 'Could not save the transaction. Please try again.',
     deleteTransactionError:
       'Could not delete the transaction. Please try again.',
