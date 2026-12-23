@@ -1,3 +1,10 @@
+## [1.18.2](https://github.com/theohmws/money-spending-board/compare/v1.18.1...v1.18.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* keep the save button above the iPhone keyboard and align date buttons ([bd24ff3](https://github.com/theohmws/money-spending-board/commit/bd24ff3ea802e98903989807e99e409da21eb207))
+
 ## [1.18.1](https://github.com/theohmws/money-spending-board/compare/v1.18.0...v1.18.1) (2026-12-23)
 
 
