@@ -96,6 +96,7 @@ export const BoardCard = () => {
             t={board.t}
             lang={board.lang}
             toggleLang={board.toggleLang}
+            themeTokens={themeTokens}
             stats={publicStats}
             onGetStarted={() => {
               if (board.authMode === 'signin') board.toggleAuthMode();
