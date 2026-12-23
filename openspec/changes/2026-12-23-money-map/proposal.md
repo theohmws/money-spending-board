@@ -6,11 +6,11 @@ If the user is suddenly not around, their family has no list of where the money,
 
 ## What Changes
 
-- A fourth board tab, "แผนที่เงิน" / "Money map", listing accounts, policies, funds, assets, debts and contacts.
+- A money map page, opened from the profile, listing accounts, policies, funds, assets, debts and contacts.
 - A "findable by family" score with the gaps left on each item.
 - A letter for family generated from the items, which can be copied or downloaded.
 - A new table, `spending_board.money_map_items`, private to its owner.
 
 ## Impact
 
-- Needs the `20261223160000_money_map_items.sql` migration applied before release. Until then the tab shows its load error; the other tabs are unaffected.
+- Needs the `20261223160000_money_map_items.sql` migration applied before release. Until then the page shows its load error; the rest of the app is unaffected.

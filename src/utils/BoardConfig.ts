@@ -98,8 +98,6 @@ export const GROUPS: Group[] = [
   { id: 'wants', color: '#F2B052', dark: '#5C3B0E' },
 ];
 
-export const DEFAULT_MONTHLY_BASE = 2000;
-
 export const DEFAULT_RATIOS: RatioMap = { needs: 50, savings: 20, wants: 30 };
 
 export const DEFAULT_PROFILE: Profile = {
@@ -212,6 +210,18 @@ export type I18nDict = {
   spent: string;
   editRatio: string;
   ruleTitle: string;
+  budgetTitle: string;
+  budgetLeft: string;
+  overBudget: string;
+  savingsLeft: string;
+  savingsDone: string;
+  noBudgetHint: string;
+  setIncomeBtn: string;
+  mainNavLabel: string;
+  monthLabel: string;
+  previousMonth: string;
+  nextMonth: string;
+  language: string;
   ruleBody: string;
   gotIt: string;
   recentActivity: string;
@@ -262,7 +272,9 @@ export type I18nDict = {
   overviewTab: string;
   graphTab: string;
   taxTab: string;
-  moneyMapTab: string;
+  moneyMapEntryLabel: string;
+  moneyMapEntryDesc: string;
+  moneyMapOpenBtn: string;
   trendTab: string;
   compareTab: string;
   chartThisMonth: string;
@@ -440,7 +452,19 @@ export const I18N: Record<Lang, I18nDict> = {
     income: 'รายรับ',
     spent: 'ใช้ไปแล้ว',
     editRatio: 'แก้ไขสัดส่วน',
-    ruleTitle: '50/30/20 Rule',
+    ruleTitle: 'กฎ 50/30/20',
+    budgetTitle: 'แบ่งงบ',
+    budgetLeft: 'เหลือ',
+    overBudget: 'เกินงบ',
+    savingsLeft: 'ออมอีก',
+    savingsDone: 'ครบเป้าแล้ว',
+    noBudgetHint: 'ใส่รายรับต่อเดือน เพื่อคำนวณงบแต่ละหมวด',
+    setIncomeBtn: 'ใส่รายรับ',
+    mainNavLabel: 'เมนูหลัก',
+    monthLabel: 'เดือน',
+    previousMonth: 'เดือนก่อนหน้า',
+    nextMonth: 'เดือนถัดไป',
+    language: 'ภาษา',
     ruleBody:
       'แนวทางการจัดงบประมาณอย่างง่าย: 50% ของรายรับสำหรับสิ่งจำเป็น (ที่อยู่อาศัย ค่าน้ำค่าไฟ ของใช้ในบ้าน) 30% สำหรับสิ่งที่ต้องการ (ความบันเทิง ท่องเที่ยว ช้อปปิ้ง) และ 20% สำหรับเงินออม (ชำระหนี้ ลงทุน เงินสำรองฉุกเฉิน) ปรับสัดส่วนของคุณเองได้ตลอดผ่าน “แก้ไขสัดส่วน”',
     gotIt: 'เข้าใจแล้ว',
@@ -499,7 +523,9 @@ export const I18N: Record<Lang, I18nDict> = {
     overviewTab: 'ภาพรวม',
     graphTab: 'กราฟ',
     taxTab: 'ภาษี',
-    moneyMapTab: 'แผนที่เงิน',
+    moneyMapEntryLabel: 'แผนที่เงินของฉัน',
+    moneyMapEntryDesc: 'จดว่าเงินและเอกสารอยู่ที่ไหน ไว้ให้ครอบครัว',
+    moneyMapOpenBtn: 'เปิด',
     trendTab: 'แนวโน้ม',
     compareTab: 'เปรียบเทียบ',
     chartThisMonth: 'เดือนนี้',
@@ -686,7 +712,19 @@ export const I18N: Record<Lang, I18nDict> = {
     income: 'Income',
     spent: 'Spent',
     editRatio: 'Edit ratio',
-    ruleTitle: '50/30/20 Rule',
+    ruleTitle: '50/30/20 rule',
+    budgetTitle: 'Budget split',
+    budgetLeft: 'Left',
+    overBudget: 'Over by',
+    savingsLeft: 'To save',
+    savingsDone: 'Goal reached',
+    noBudgetHint: 'Add your monthly income to work out each budget',
+    setIncomeBtn: 'Add income',
+    mainNavLabel: 'Main menu',
+    monthLabel: 'Month',
+    previousMonth: 'Previous month',
+    nextMonth: 'Next month',
+    language: 'Language',
     ruleBody:
       'A simple budgeting guideline: 50% of income to Needs (housing, bills, groceries), 30% to Wants (fun, travel, shopping), and 20% to Savings (debt payoff, investing, emergency fund). Adjust your own split anytime with "Edit ratio".',
     gotIt: 'Got it',
@@ -746,7 +784,9 @@ export const I18N: Record<Lang, I18nDict> = {
     overviewTab: 'Overview',
     graphTab: 'Graph',
     taxTab: 'Tax',
-    moneyMapTab: 'Money map',
+    moneyMapEntryLabel: 'My money map',
+    moneyMapEntryDesc: 'Where your money and papers are, for your family',
+    moneyMapOpenBtn: 'Open',
     trendTab: 'Trend',
     compareTab: 'Compare',
     chartThisMonth: 'This month',

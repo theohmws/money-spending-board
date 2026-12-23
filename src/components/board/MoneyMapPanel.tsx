@@ -278,7 +278,7 @@ export const MoneyMapPanel = (props: Props) => {
       {deletedName !== null && (
         <div
           role="status"
-          className="fixed inset-x-4 bottom-6 z-20 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg bg-foreground py-1 pl-4 pr-2 text-sm text-background shadow-md"
+          className="fixed inset-x-4 bottom-24 z-20 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg bg-foreground py-1 pl-4 pr-2 text-sm text-background shadow-md"
         >
           <span className="min-w-0 truncate">{mt.deleted(deletedName)}</span>
           <button
