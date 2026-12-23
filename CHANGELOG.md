@@ -1,3 +1,10 @@
+# [1.15.0](https://github.com/theohmws/money-spending-board/compare/v1.14.1...v1.15.0) (2026-12-23)
+
+
+### Features
+
+* show over-budget status and move navigation to a bottom bar ([06a4cb4](https://github.com/theohmws/money-spending-board/commit/06a4cb4665027217bf19787ac2925d870bc29302))
+
 ## [1.14.1](https://github.com/theohmws/money-spending-board/compare/v1.14.0...v1.14.1) (2026-12-23)
 
 
