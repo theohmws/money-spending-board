@@ -206,6 +206,7 @@ const BASE: DemoTransaction[] = [
 const CATEGORY_ORDER: CategoryId[] = ['needs', 'wants', 'savings'];
 
 const noop = () => {};
+const asyncNoop = async () => {};
 
 const sumOf = (
   transactions: DemoTransaction[],
@@ -302,7 +303,7 @@ export const buildDemoBoard = (
       needsReview: tx.id === SLIP.id && frame.slip === 'arrived',
       sourceLabel: tx.sourceLabel ?? null,
       slipUrl: null,
-      onReviewed: noop,
+      onReviewed: asyncNoop,
       onEdit: noop,
     };
   });
@@ -377,8 +378,8 @@ export const buildDemoBoard = (
         dark: DEFAULT_CATEGORY_META[id].dark,
         onSelect: noop,
       })),
-      saveTransaction: async () => {},
-      deleteEditingTx: async () => {},
+      saveTransaction: asyncNoop,
+      deleteEditingTx: asyncNoop,
       saveError: null,
       amountMissing: false,
       isSaving: false,
