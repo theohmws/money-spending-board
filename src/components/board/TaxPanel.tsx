@@ -1,5 +1,5 @@
-import { FileUp, Info } from 'lucide-react';
-import { useRef } from 'react';
+import { Check, ChevronDown, FileUp, Info } from 'lucide-react';
+import { useRef, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,7 @@ import { MoneyInput } from '@/components/ui/money-input';
 import { Switch } from '@/components/ui/switch';
 import type { useTaxPlanner } from '@/hooks/useTaxPlanner';
 import { cn } from '@/utils/cn';
+import { COMMON_DEDUCTIONS } from '@/utils/taxI18n';
 
 type Props = ReturnType<typeof useTaxPlanner> & { isOnline: boolean };
 
@@ -67,6 +68,18 @@ export const TaxPanel = ({
   isOnline,
 }: Props) => {
   const fileRef = useRef<HTMLInputElement>(null);
+  const [showAll, setShowAll] = useState(false);
+  // A field stays visible once focused, so clearing it does not remove it
+  // from under the person typing.
+  const [touched, setTouched] = useState<string[]>([]);
+  const visibleRows = deductionRows.filter(
+    (row) =>
+      showAll ||
+      row.value !== '' ||
+      COMMON_DEDUCTIONS.includes(row.id) ||
+      touched.includes(row.id)
+  );
+  const hiddenCount = deductionRows.length - visibleRows.length;
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
@@ -97,14 +110,6 @@ export const TaxPanel = ({
           if (file) importTaxForm(file);
         }}
       />
-      <Button
-        variant="outline"
-        onClick={() => fileRef.current?.click()}
-        disabled={importState === 'reading'}
-      >
-        <FileUp />
-        {importState === 'reading' ? tt.importReading : tt.importButton}
-      </Button>
       {importMessages.length > 0 && (
         <Alert variant={importState === 'error' ? 'destructive' : 'default'}>
           {importMessages.map((m) => (
@@ -152,6 +157,14 @@ export const TaxPanel = ({
         </CardContent>
       </Card>
 
+      <Button
+        variant="outline"
+        onClick={() => fileRef.current?.click()}
+        disabled={importState === 'reading'}
+      >
+        <FileUp />
+        {importState === 'reading' ? tt.importReading : tt.importButton}
+      </Button>
       {/* Income + withholding */}
       <Card>
         <CardHeader>
@@ -201,8 +214,16 @@ export const TaxPanel = ({
               onCheckedChange={(checked) => onSpouseChange(checked)}
             />
           </div>
-          {deductionRows.map((row) => (
-            <div key={row.id} className="flex flex-col gap-1.5">
+          {visibleRows.map((row) => (
+            <div
+              key={row.id}
+              className="flex flex-col gap-1.5"
+              onFocus={() =>
+                setTouched((prev) =>
+                  prev.includes(row.id) ? prev : [...prev, row.id]
+                )
+              }
+            >
               <Label htmlFor={`tax-${row.id}`}>{row.label}</Label>
               <div className="flex items-center gap-2">
                 {row.kind === 'count' ? (
@@ -242,6 +263,16 @@ export const TaxPanel = ({
               )}
             </div>
           ))}
+          {hiddenCount > 0 && (
+            <Button
+              variant="outline"
+              className="h-11"
+              onClick={() => setShowAll(true)}
+            >
+              <ChevronDown />
+              {tt.moreDeductions(hiddenCount)}
+            </Button>
+          )}
         </CardContent>
       </Card>
 
@@ -250,21 +281,6 @@ export const TaxPanel = ({
         <span>{tt.disclaimer}</span>
       </div>
 
-      <div className="flex items-center gap-3">
-        <Button
-          onClick={saveTax}
-          disabled={!isOnline || saveState === 'saving'}
-          className="flex-1"
-        >
-          {saveState === 'saving' ? tt.saving : tt.save}
-        </Button>
-        {saveState === 'saved' && (
-          <span className="text-sm text-primary">{tt.saved}</span>
-        )}
-        {saveState === 'error' && (
-          <span className="text-sm text-destructive">{tt.saveError}</span>
-        )}
-      </div>
       {(isDirty || !isEmpty) && (
         <div className="flex items-center justify-between gap-3">
           {isDirty ? (
@@ -284,6 +300,43 @@ export const TaxPanel = ({
               {tt.clearYear}
             </Button>
           )}
+        </div>
+      )}
+
+      {/* Follows the form while there is something to save, with the tax
+          updating as the numbers change. */}
+      {(isDirty || saveState === 'saved') && (
+        <div className="sticky bottom-20 z-[5] -mx-1 rounded-xl border bg-background p-3 shadow-lg">
+          {saveState === 'error' && (
+            <p role="alert" className="mb-2 text-sm text-destructive">
+              {tt.saveError}
+            </p>
+          )}
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="text-xs text-muted-foreground">{tt.tax}</div>
+              <div className="truncate font-semibold tabular-nums">
+                {summary.taxLabel}
+              </div>
+            </div>
+            {isDirty ? (
+              <Button
+                onClick={saveTax}
+                disabled={!isOnline || saveState === 'saving'}
+                className="h-11 px-6"
+              >
+                {saveState === 'saving' ? tt.saving : tt.save}
+              </Button>
+            ) : (
+              <span
+                role="status"
+                className="flex h-11 items-center gap-1.5 text-sm font-medium text-primary"
+              >
+                <Check className="size-4" aria-hidden="true" />
+                {tt.saved}
+              </span>
+            )}
+          </div>
         </div>
       )}
     </section>

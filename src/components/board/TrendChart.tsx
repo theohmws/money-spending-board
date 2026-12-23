@@ -1,232 +1,166 @@
-import { useState } from 'react';
-
-import { Button } from '@/components/ui/button';
+import { NativeSelect } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import type { useSpendingBoard } from '@/hooks/useSpendingBoard';
+import type {
+  TrendMonthLimit,
+  useSpendingBoard,
+} from '@/hooks/useSpendingBoard';
 import { TREND_MONTH_LIMIT_OPTIONS } from '@/hooks/useSpendingBoard';
 import { fmtMoney } from '@/utils/boardHelpers';
+import { cn } from '@/utils/cn';
+import { fmtDiff } from '@/utils/graphSummary';
 
 type Props = Pick<
   ReturnType<typeof useSpendingBoard>,
   | 't'
+  | 'graphSummary'
   | 'monthlyTotals'
+  | 'compareRows'
   | 'trendMonthLimit'
   | 'setTrendMonthLimit'
   | 'trendSeries'
   | 'setTrendSeries'
-  | 'themeTokens'
+  | 'onMonthChange'
 >;
 
 const INCOME_COLOR = 'var(--chart-2)';
 
-type Segment = {
-  id: string;
-  label: string;
-  color: string;
-  amount: number;
-};
-
-type HoverKey = { month: string; segmentId: string } | null;
-
 export const TrendChart = ({
   t,
+  graphSummary,
   monthlyTotals,
+  compareRows,
   trendMonthLimit,
   setTrendMonthLimit,
   trendSeries,
   setTrendSeries,
-  themeTokens,
+  onMonthChange,
 }: Props) => {
-  const [hovered, setHovered] = useState<HoverKey>(null);
-
   const isExpense = trendSeries === 'expense';
 
-  const rows = monthlyTotals.map((entry) => ({
-    month: entry.month,
-    label: entry.label,
-    isSelected: entry.isSelected,
+  // Newest first, so the month people look at most is at the top.
+  const rows = [...monthlyTotals].reverse().map((entry) => ({
+    ...entry,
     total: isExpense ? entry.expense : entry.income,
-    segments: (isExpense
-      ? entry.categoryBreakdown.map((category) => ({
-          id: category.id,
-          label: category.name,
-          color: category.color,
-          amount: category.amount,
-        }))
-      : [
-          {
-            id: 'income',
-            label: t.income,
-            color: INCOME_COLOR,
-            amount: entry.income,
-          },
-        ]) satisfies Segment[],
+    segments: isExpense
+      ? entry.categoryBreakdown
+      : [{ id: 'income', color: INCOME_COLOR, amount: entry.income }],
   }));
-
-  const legend: Segment[] = isExpense ? rows[0]?.segments ?? [] : [];
-
   const maxTotal = Math.max(1, ...rows.map((row) => row.total));
 
   return (
-    <div>
-      <Tabs
-        value={trendSeries}
-        onValueChange={(value) => setTrendSeries(value as typeof trendSeries)}
-      >
-        <TabsList>
-          <TabsTrigger value="income">{t.income}</TabsTrigger>
-          <TabsTrigger value="expense">{t.expense}</TabsTrigger>
-        </TabsList>
-      </Tabs>
-
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {TREND_MONTH_LIMIT_OPTIONS.map((option) => (
-          <Button
-            key={option}
-            variant={option === trendMonthLimit ? 'default' : 'secondary'}
-            size="xs"
-            className="rounded-full"
-            onClick={() => setTrendMonthLimit(option)}
-          >
-            {option} {t.monthsUnit}
-          </Button>
-        ))}
-      </div>
-
-      {legend.length > 0 && (
-        <div className="mt-3.5 flex flex-wrap gap-x-4 gap-y-1">
-          {legend.map((item) => (
-            <div key={item.id} className="flex items-center gap-1.5">
-              <span
-                className="size-2.5 rounded-[2px]"
-                style={{ background: item.color }}
-              />
-              <span
-                className="text-[11px]"
-                style={{ color: themeTokens.subtext2 }}
-              >
-                {item.label}
-              </span>
-            </div>
+    <section className="flex flex-col gap-5">
+      <div className="flex items-center justify-between gap-3">
+        <Tabs
+          value={trendSeries}
+          onValueChange={(value) => setTrendSeries(value as typeof trendSeries)}
+        >
+          <TabsList>
+            <TabsTrigger value="expense">{t.expense}</TabsTrigger>
+            <TabsTrigger value="income">{t.income}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <NativeSelect
+          value={trendMonthLimit}
+          onChange={(e) =>
+            setTrendMonthLimit(Number(e.target.value) as TrendMonthLimit)
+          }
+          aria-label={t.graphRangeLabel}
+          className="h-9 w-auto py-0 leading-normal"
+        >
+          {TREND_MONTH_LIMIT_OPTIONS.map((option) => (
+            <option key={option} value={option}>
+              {option} {t.monthsUnit}
+            </option>
           ))}
-        </div>
-      )}
-
-      <div className="mt-3 flex flex-col gap-2.5">
-        {rows.map((row) => {
-          const trackWidth = (row.total / maxTotal) * 100;
-          const dimmed = !row.isSelected;
-
-          return (
-            <div key={row.month} className="flex items-center gap-2.5">
-              <div
-                className="w-14 shrink-0 truncate text-[10.5px]"
-                style={{
-                  color: row.isSelected
-                    ? themeTokens.text
-                    : themeTokens.subtext2,
-                  fontWeight: row.isSelected ? 700 : 400,
-                }}
-              >
-                {row.label}
-              </div>
-
-              <div
-                className="relative h-5 flex-1 overflow-hidden rounded-md"
-                style={{ background: themeTokens.chipBg }}
-              >
-                <div
-                  className="flex h-full"
-                  style={{
-                    width: `${trackWidth}%`,
-                    opacity: dimmed ? 0.45 : 1,
-                  }}
-                >
-                  {row.segments
-                    .filter((segment) => segment.amount > 0)
-                    .map((segment) => {
-                      const share =
-                        row.total > 0 ? (segment.amount / row.total) * 100 : 0;
-                      return (
-                        <div
-                          key={segment.id}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`${row.label}, ${
-                            segment.label
-                          }: ${fmtMoney(segment.amount)}`}
-                          className="h-full outline-none"
-                          style={{
-                            width: `${share}%`,
-                            background: segment.color,
-                            cursor: 'pointer',
-                          }}
-                          onMouseEnter={() =>
-                            setHovered({
-                              month: row.month,
-                              segmentId: segment.id,
-                            })
-                          }
-                          onMouseLeave={() => setHovered(null)}
-                          onFocus={() =>
-                            setHovered({
-                              month: row.month,
-                              segmentId: segment.id,
-                            })
-                          }
-                          onBlur={() => setHovered(null)}
-                        />
-                      );
-                    })}
-                </div>
-
-                {hovered &&
-                  hovered.month === row.month &&
-                  (() => {
-                    const segment = row.segments.find(
-                      (s) => s.id === hovered.segmentId
-                    );
-                    if (!segment) return null;
-                    return (
-                      <div
-                        className="pointer-events-none absolute left-1/2 top-full z-10 -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-center shadow-md"
-                        style={{
-                          marginTop: 6,
-                          background: themeTokens.cardBg,
-                          border: `1px solid ${themeTokens.inputBorder}`,
-                        }}
-                      >
-                        <div
-                          className="text-[10px]"
-                          style={{ color: themeTokens.subtext2 }}
-                        >
-                          {row.label} · {segment.label}
-                        </div>
-                        <div
-                          className="text-[13px] font-bold"
-                          style={{ color: themeTokens.text }}
-                        >
-                          {fmtMoney(segment.amount)}
-                        </div>
-                      </div>
-                    );
-                  })()}
-              </div>
-
-              <div
-                className="w-16 shrink-0 text-right text-[10.5px] font-semibold"
-                style={{
-                  color: row.isSelected
-                    ? themeTokens.text
-                    : themeTokens.subtext2,
-                }}
-              >
-                {fmtMoney(row.total)}
-              </div>
-            </div>
-          );
-        })}
+        </NativeSelect>
       </div>
-    </div>
+
+      <div aria-live="polite">
+        <h2 className="text-lg font-semibold">{graphSummary.title}</h2>
+        <p className="mt-0.5 flex flex-wrap gap-x-1.5 text-sm leading-relaxed text-muted-foreground">
+          {graphSummary.details.map((detail) => (
+            <span key={detail}>{detail}</span>
+          ))}
+        </p>
+      </div>
+
+      <div>
+        <p className="mb-1 text-xs text-muted-foreground">{t.graphTapHint}</p>
+        <ul className="flex flex-col">
+          {rows.map((row) => (
+            <li
+              key={row.month}
+              className={cn(
+                '-mx-2 rounded-lg px-2',
+                row.isSelected && 'bg-muted'
+              )}
+            >
+              <button
+                type="button"
+                aria-pressed={row.isSelected}
+                onClick={() => onMonthChange(row.month)}
+                className="flex w-full flex-col gap-1.5 rounded-lg py-2.5 text-left outline-none focus-visible:ring focus-visible:ring-ring/50"
+              >
+                <span
+                  className={cn(
+                    'flex items-baseline justify-between gap-3 text-sm',
+                    row.isSelected && 'font-semibold'
+                  )}
+                >
+                  <span>{row.label}</span>
+                  <span className="tabular-nums">{fmtMoney(row.total)}</span>
+                </span>
+                <span className="block h-3 w-full overflow-hidden rounded-full bg-foreground/10">
+                  <span
+                    className="flex h-full overflow-hidden rounded-full"
+                    style={{ width: `${(row.total / maxTotal) * 100}%` }}
+                  >
+                    {row.segments
+                      .filter((segment) => segment.amount > 0)
+                      .map((segment) => (
+                        <span
+                          key={segment.id}
+                          className="h-full"
+                          style={{
+                            width: `${(segment.amount / row.total) * 100}%`,
+                            background: segment.color,
+                          }}
+                        />
+                      ))}
+                  </span>
+                </span>
+              </button>
+
+              {isExpense && row.isSelected && (
+                <dl className="flex flex-col gap-2 pb-3 pt-1 text-sm">
+                  {compareRows.map((category) => (
+                    <div key={category.id} className="flex items-center gap-2">
+                      <span
+                        className="size-3 shrink-0 rounded"
+                        style={{ background: category.color }}
+                      />
+                      <dt className="min-w-0 flex-1 truncate">
+                        {category.name}
+                      </dt>
+                      <dd className="text-right tabular-nums">
+                        <span className="font-medium">
+                          {fmtMoney(category.selectedSpend)}
+                        </span>
+                        <span className="block text-xs text-muted-foreground">
+                          {t.graphVsPrevious}{' '}
+                          {fmtDiff(
+                            category.selectedSpend - category.previousSpend
+                          )}
+                        </span>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 };
