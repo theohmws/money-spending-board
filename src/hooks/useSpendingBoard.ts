@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { useApiTokens } from '@/hooks/useApiTokens';
 import type { BoardSupabaseClient } from '@/hooks/useAuthSession';
@@ -25,7 +25,6 @@ import {
   CAT_ITEMS,
   CAT_NAMES,
   DEFAULT_CATEGORY_META,
-  DEFAULT_MONTHLY_BASE,
   GROUPS,
   ICON_MAP,
   PALETTE,
@@ -54,9 +53,8 @@ const SOURCE_LABELS: Record<string, string | ((t: I18nDict) => string)> = {
   slip_ocr: (t) => t.slipBadgeLabel,
 };
 
-const GRID_COLUMN_SPAN: Partial<Record<CategoryId, string>> = {
-  needs: '1 / 3',
-};
+// Same order as the 50/30/20 label next to the cards.
+const BUDGET_ORDER: CategoryId[] = ['needs', 'wants', 'savings'];
 
 export const TREND_MONTH_LIMIT_OPTIONS = [3, 6, 12, 15, 24] as const;
 export type TrendMonthLimit = (typeof TREND_MONTH_LIMIT_OPTIONS)[number];
@@ -132,8 +130,6 @@ export const useSpendingBoard = () => {
     'expense'
   );
 
-  const [viewportWidth, setViewportWidth] = useState(430);
-
   const handleSessionResolved = useCallback(
     (
       client: BoardSupabaseClient,
@@ -203,13 +199,6 @@ export const useSpendingBoard = () => {
     apiTokensSlice.clear,
     taxSlice.clear,
   ]);
-
-  useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    setViewportWidth(window.innerWidth);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
 
   const toggleRuleInfo = useCallback(
     () => setShowRuleInfo((prev) => !prev),
@@ -435,12 +424,18 @@ export const useSpendingBoard = () => {
     const incomeSetting = Number(profile.monthlyIncome) || 0;
     if (incomeSetting > 0) return incomeSetting;
     if (income > 0) return income;
-    return DEFAULT_MONTHLY_BASE;
+    return 0;
   }, [profile.monthlyIncome, income]);
+
+  let spentShare = 0;
+  if (income > 0) spentShare = (expense / income) * 100;
+  else if (expense > 0) spentShare = 101;
 
   const categoryCards = useMemo(
     () =>
-      groupsLocalized.map((group) => {
+      BUDGET_ORDER.flatMap((id) =>
+        groupsLocalized.filter((group) => group.id === id)
+      ).map((group) => {
         const meta = categoryMeta[group.id] ?? DEFAULT_CATEGORY_META[group.id];
         const ratioPct = ratios[group.id];
         const budget = budgetBase * (ratioPct / 100);
@@ -450,6 +445,19 @@ export const useSpendingBoard = () => {
         const pct = budget
           ? Math.min(100, Math.round((spent / budget) * 100))
           : 0;
+        // In whole satang, so float dust never reads as over budget.
+        const left = Math.round((budget - spent) * 100) / 100;
+        // Savings is a goal to reach, not a limit to stay under.
+        const isGoal = group.id === 'savings';
+        const isOver = budget > 0 && !isGoal && left < 0;
+        let statusLabel = fmtMoney(spent);
+        if (isOver) statusLabel = `${t.overBudget} ${fmtMoney(-left)}`;
+        else if (budget > 0 && isGoal) {
+          statusLabel =
+            left > 0 ? `${t.savingsLeft} ${fmtMoney(left)}` : t.savingsDone;
+        } else if (budget > 0) {
+          statusLabel = `${t.budgetLeft} ${fmtMoney(left)}`;
+        }
 
         return {
           id: group.id,
@@ -458,14 +466,14 @@ export const useSpendingBoard = () => {
           dark: meta.dark,
           iconPath: ICON_MAP[meta.icon] ?? ICON_MAP.home,
           pctLabel: ratioPct,
-          gridColumn: GRID_COLUMN_SPAN[group.id],
-          items: group.items.join(' · '),
           spentLabel: fmtMoney(spent),
           budgetLabel: fmtMoney(budget),
           pct,
+          isOver,
+          statusLabel,
         };
       }),
-    [groupsLocalized, categoryMeta, ratios, budgetBase, monthTx]
+    [groupsLocalized, categoryMeta, ratios, budgetBase, monthTx, t]
   );
 
   const transactionRows = useMemo(() => {
@@ -781,8 +789,6 @@ export const useSpendingBoard = () => {
     session?.user.email ||
     '?')[0]?.toUpperCase();
 
-  const isDesktop = viewportWidth >= 900;
-
   return {
     t,
     lang,
@@ -793,7 +799,6 @@ export const useSpendingBoard = () => {
     palette: colorPalette,
     setPalette,
     themeTokens,
-    isDesktop,
     isOnline,
 
     booting,
@@ -832,6 +837,12 @@ export const useSpendingBoard = () => {
     incomeLabel: fmtMoney(income),
     expenseLabel: fmtMoney(expense),
     transferLabel: fmtMoney(transfer),
+    hasTransfers: transfer > 0,
+    // Above 100 means more was spent than came in.
+    spentPct: spentShare,
+    hasBudget: budgetBase > 0,
+    // Not while loading: an income may be about to arrive.
+    needsIncome: budgetBase === 0 && loadStatus === 'ready',
     categoryCards,
     transactionRows,
     transactionFilter,
@@ -868,7 +879,6 @@ export const useSpendingBoard = () => {
     saveRatios,
     ratiosSaveError,
 
-    headerAvatarBg: profile.avatarColor || '#0E8F5F',
     headerAvatarInitial: profileInitial,
     showProfile,
     openProfile,

@@ -1,3 +1,4 @@
+import { LogOut } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/alert';
@@ -40,6 +41,9 @@ type Props = Pick<
   | 'setTheme'
   | 'palette'
   | 'setPalette'
+  | 'lang'
+  | 'toggleLang'
+  | 'signOut'
 >;
 
 // Light-mode theme hue of each Tinysoy palette, shown as the swatch.
@@ -95,6 +99,9 @@ export const ProfileModal = ({
   setTheme,
   palette,
   setPalette,
+  lang,
+  toggleLang,
+  signOut,
 }: Props) => (
   <Dialog
     open={showProfile}
@@ -226,6 +233,21 @@ export const ProfileModal = ({
       </div>
 
       <div className="flex flex-col gap-2">
+        <div className="text-sm font-medium leading-none">{t.language}</div>
+        <Tabs
+          value={lang}
+          onValueChange={(value) => {
+            if (value !== lang) toggleLang();
+          }}
+        >
+          <TabsList>
+            <TabsTrigger value="th">ไทย</TabsTrigger>
+            <TabsTrigger value="en">English</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      <div className="flex flex-col gap-2">
         <div className="text-sm font-medium leading-none">{t.appearance}</div>
         <Tabs
           value={theme}
@@ -269,6 +291,11 @@ export const ProfileModal = ({
 
       <Button size="lg" onClick={saveProfile}>
         {t.saveProfileBtn}
+      </Button>
+
+      <Button variant="ghost" className="h-11" onClick={signOut}>
+        <LogOut />
+        {t.signOut}
       </Button>
 
       {AppConfig.versionLabel && (
