@@ -27,6 +27,9 @@ type Props = Pick<
 
 const noop = () => {};
 
+// How much of the section has to be on screen for the demo to play.
+const IN_VIEW_RATIO = 0.25;
+
 const PRESS_CLASS: Record<NonNullable<DemoFrame['press']>, string> = {
   add: '[&_nav_button[aria-label]]:ring-8 [&_nav_button[aria-label]]:ring-primary/30',
   save: '[&_button[type=submit]]:ring-8 [&_button[type=submit]]:ring-primary/30',
@@ -69,8 +72,13 @@ export const LandingDemo = ({ t, lang, themeTokens }: Props) => {
       return undefined;
     }
     const observer = new IntersectionObserver(
-      ([entry]) => setIsInView(!!entry?.isIntersecting),
-      { threshold: 0.25 }
+      (entries) => {
+        // Several changes can arrive together, oldest first. Only the newest
+        // one says where the section is now.
+        const latest = entries[entries.length - 1];
+        setIsInView(!!latest && latest.intersectionRatio >= IN_VIEW_RATIO);
+      },
+      { threshold: [0, IN_VIEW_RATIO, 0.5, 0.75, 1] }
     );
     observer.observe(section);
     return () => observer.disconnect();
@@ -156,6 +164,7 @@ export const LandingDemo = ({ t, lang, themeTokens }: Props) => {
                 )}
               />
               <div
+                data-testid="landing-demo-form"
                 className={cn(
                   'absolute inset-x-0 bottom-0 z-20 grid gap-4 rounded-t-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 transition-transform duration-300 motion-reduce:transition-none',
                   !frame.form && 'translate-y-full'

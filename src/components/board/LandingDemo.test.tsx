@@ -72,6 +72,39 @@ describe('LandingDemo', () => {
     expect(amountInput()).toHaveValue('320');
   });
 
+  it('plays only while on screen, going by the newest of several changes', () => {
+    mockReducedMotion(false);
+    let notify: (ratios: number[]) => void = () => {};
+    window.IntersectionObserver = jest.fn((callback) => {
+      notify = (ratios) =>
+        callback(ratios.map((intersectionRatio) => ({ intersectionRatio })));
+      return { observe: jest.fn(), disconnect: jest.fn() };
+    }) as unknown as typeof IntersectionObserver;
+
+    const isAdding = () =>
+      !within(screen.getByTestId('landing-demo-screen'))
+        .getByTestId('landing-demo-form')
+        .className.includes('translate-y-full');
+    const playToForm = () =>
+      act(() => {
+        jest.advanceTimersByTime(DEMO_FRAMES[0]!.ms);
+      });
+
+    renderDemo();
+    act(() => notify([0.9, 0.1]));
+    playToForm();
+    playToForm();
+    expect(isAdding()).toBe(false);
+
+    act(() => notify([0.1, 0.9]));
+    playToForm();
+    playToForm();
+    expect(isAdding()).toBe(true);
+
+    // jsdom has none, and the other tests rely on that.
+    delete (window as Partial<Window & typeof globalThis>).IntersectionObserver;
+  });
+
   it('keeps the picture out of reach of the keyboard and screen readers', () => {
     mockReducedMotion(true);
     renderDemo();
