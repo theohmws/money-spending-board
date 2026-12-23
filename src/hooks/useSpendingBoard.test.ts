@@ -106,23 +106,20 @@ describe('useSpendingBoard', () => {
   };
 
   describe('tab state', () => {
-    it('defaults to the overview tab and trend sub-tab', async () => {
+    it('defaults to the overview tab', async () => {
       const { result } = await renderBoard();
 
       expect(result.current.activeTab).toBe('overview');
-      expect(result.current.activeGraphTab).toBe('trend');
     });
 
-    it('switches tabs via their setters', async () => {
+    it('switches tabs via the setter', async () => {
       const { result } = await renderBoard();
 
       act(() => {
         result.current.goToTab('graph');
-        result.current.setActiveGraphTab('compare');
       });
 
       expect(result.current.activeTab).toBe('graph');
-      expect(result.current.activeGraphTab).toBe('compare');
     });
 
     it('goes back to the overview after signing out', async () => {
@@ -138,13 +135,11 @@ describe('useSpendingBoard', () => {
       const { result: firstResult } = await renderBoard();
       act(() => {
         firstResult.current.goToTab('graph');
-        firstResult.current.setActiveGraphTab('compare');
       });
       expect(firstResult.current.activeTab).toBe('graph');
 
       const { result: secondResult } = await renderBoard();
       expect(secondResult.current.activeTab).toBe('overview');
-      expect(secondResult.current.activeGraphTab).toBe('trend');
     });
   });
 
@@ -404,6 +399,22 @@ describe('useSpendingBoard', () => {
       });
 
       expect(result.current.trendSeries).toBe('income');
+    });
+  });
+
+  describe('graphSummary', () => {
+    it('compares the selected month with the one before', async () => {
+      const spend = (id: string, date: string, amount: number) =>
+        tx({ id, date, type: 'expense', category: 'needs', amount });
+      transactionRows = [
+        spend('1', '2024-05-10', 300),
+        spend('2', '2024-04-10', 150),
+      ];
+      const { result } = await renderBoard();
+      act(() => result.current.onMonthChange('2024-05'));
+
+      expect(result.current.graphSummary.title).toContain('฿300.00');
+      expect(result.current.graphSummary.details[0]).toContain('฿150.00');
     });
   });
 

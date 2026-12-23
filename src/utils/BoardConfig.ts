@@ -280,11 +280,18 @@ export type I18nDict = {
   taxTab: string;
   moneyMapEntryLabel: string;
   moneyMapEntryDesc: string;
-  trendTab: string;
-  compareTab: string;
-  chartThisMonth: string;
-  chartPreviousMonth: string;
   monthsUnit: string;
+  graphSpentTitle: string;
+  graphIncomeTitle: string;
+  graphMore: string;
+  graphLess: string;
+  graphSame: string;
+  graphDriver: string;
+  graphMonthOpen: string;
+  graphNoPrevious: string;
+  graphTapHint: string;
+  graphRangeLabel: string;
+  graphVsPrevious: string;
   offlineBanner: string;
   saveTransactionError: string;
   savingLabel: string;
@@ -302,7 +309,6 @@ export type I18nDict = {
   markReviewedLabel: string;
   retryLabel: string;
   deleteTransactionError: string;
-  noCompareData: string;
   importSettingsEntryLabel: string;
   importSettingsEntryDesc: string;
   importSourceStepTitle: string;
@@ -539,11 +545,18 @@ export const I18N: Record<Lang, I18nDict> = {
     taxTab: 'ภาษี',
     moneyMapEntryLabel: 'แผนที่เงินของฉัน',
     moneyMapEntryDesc: 'จดว่าเงินและเอกสารอยู่ที่ไหน ไว้ให้ครอบครัว',
-    trendTab: 'แนวโน้ม',
-    compareTab: 'เปรียบเทียบ',
-    chartThisMonth: 'เดือนนี้',
-    chartPreviousMonth: 'เดือนที่แล้ว',
     monthsUnit: 'เดือน',
+    graphSpentTitle: '{month} ใช้ไป {amount}',
+    graphIncomeTitle: '{month} มีรายรับ {amount}',
+    graphMore: 'มากกว่าเดือนก่อนหน้า {amount}',
+    graphLess: 'น้อยกว่าเดือนก่อนหน้า {amount}',
+    graphSame: 'เท่ากับเดือนก่อนหน้า',
+    graphDriver: 'หลัก ๆ มาจาก{name} ({amount})',
+    graphMonthOpen: '(เดือนนี้ยังไม่จบ)',
+    graphNoPrevious: 'เดือนก่อนหน้าไม่มีรายการให้เทียบ',
+    graphTapHint: 'แตะเดือนเพื่อดูรายละเอียด',
+    graphRangeLabel: 'ช่วงเวลาที่แสดง',
+    graphVsPrevious: 'เทียบเดือนก่อน',
     offlineBanner:
       'ออฟไลน์อยู่ — การเปลี่ยนแปลงจะไม่ถูกบันทึกจนกว่าจะกลับมาออนไลน์',
     savingLabel: 'กำลังบันทึก…',
@@ -562,7 +575,6 @@ export const I18N: Record<Lang, I18nDict> = {
     retryLabel: 'ลองใหม่',
     saveTransactionError: 'บันทึกรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
     deleteTransactionError: 'ลบรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
-    noCompareData: 'ยังไม่มีรายจ่ายในเดือนนี้หรือเดือนที่แล้ว',
     importSettingsEntryLabel: 'ตั้งค่าการนำเข้า',
     importSettingsEntryDesc: 'คำที่ใช้เดาหมวดหมู่ และสีของป้ายกำกับ',
     importSourceStepTitle: 'เลือกธนาคาร',
@@ -807,11 +819,18 @@ export const I18N: Record<Lang, I18nDict> = {
     taxTab: 'Tax',
     moneyMapEntryLabel: 'My money map',
     moneyMapEntryDesc: 'Where your money and papers are, for your family',
-    trendTab: 'Trend',
-    compareTab: 'Compare',
-    chartThisMonth: 'This month',
-    chartPreviousMonth: 'Last month',
     monthsUnit: 'months',
+    graphSpentTitle: 'Spent {amount} in {month}',
+    graphIncomeTitle: 'Income of {amount} in {month}',
+    graphMore: '{amount} more than the month before.',
+    graphLess: '{amount} less than the month before.',
+    graphSame: 'Same as the month before.',
+    graphDriver: 'Mostly {name} ({amount}).',
+    graphMonthOpen: '(This month is not over yet.)',
+    graphNoPrevious: 'Nothing in the month before to compare with.',
+    graphTapHint: 'Tap a month for details',
+    graphRangeLabel: 'Time range',
+    graphVsPrevious: 'vs month before',
     offlineBanner:
       'You’re offline — changes won’t be saved until you’re back online.',
     savingLabel: 'Saving…',
@@ -832,7 +851,6 @@ export const I18N: Record<Lang, I18nDict> = {
     saveTransactionError: 'Could not save the transaction. Please try again.',
     deleteTransactionError:
       'Could not delete the transaction. Please try again.',
-    noCompareData: 'No spending recorded for this month or last month yet.',
     importSettingsEntryLabel: 'Import settings',
     importSettingsEntryDesc: 'Category-guess keywords and badge colors',
     importSourceStepTitle: 'Choose your bank',

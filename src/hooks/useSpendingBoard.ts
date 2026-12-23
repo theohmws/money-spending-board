@@ -40,6 +40,7 @@ import {
   slipShortcutUrl,
   todayStr,
 } from '@/utils/boardHelpers';
+import { graphSummary } from '@/utils/graphSummary';
 import { buildTransactionsCsv, csvFileName } from '@/utils/transactionsCsv';
 
 // Only `needs` gets an explicit placement (spanning both columns of row 1,
@@ -129,9 +130,6 @@ export const useSpendingBoard = () => {
   >('all');
 
   const [activeTab, setActiveTab] = useState<BoardTab>('overview');
-  const [activeGraphTab, setActiveGraphTab] = useState<'trend' | 'compare'>(
-    'trend'
-  );
   const [trendMonthLimit, setTrendMonthLimit] = useState<TrendMonthLimit>(6);
   const [trendSeries, setTrendSeries] = useState<'income' | 'expense'>(
     'expense'
@@ -659,6 +657,35 @@ export const useSpendingBoard = () => {
     });
   }, [groupsLocalized, monthTx, transactions, selectedMonth]);
 
+  const summary = useMemo(() => {
+    const prevMonth = previousMonthKey(selectedMonth);
+    return graphSummary({
+      t,
+      series: trendSeries,
+      monthLabel: new Date(`${selectedMonth}-02T00:00:00`).toLocaleDateString(
+        locale,
+        { month: 'long', year: 'numeric' }
+      ),
+      total: trendSeries === 'expense' ? expense : income,
+      previousTotal: transactions
+        .filter(
+          (tx) => tx.type === trendSeries && monthKey(tx.date) === prevMonth
+        )
+        .reduce((a, tx) => a + Number(tx.amount), 0),
+      changes: compareRows,
+      isMonthOpen: selectedMonth === monthKey(todayStr()),
+    });
+  }, [
+    t,
+    trendSeries,
+    selectedMonth,
+    locale,
+    expense,
+    income,
+    transactions,
+    compareRows,
+  ]);
+
   const categoryOptions = useMemo(
     () =>
       BUDGET_ORDER.flatMap((id) =>
@@ -825,8 +852,6 @@ export const useSpendingBoard = () => {
     goToTab,
     tax: taxSlice,
     moneyMap: moneyMapSlice,
-    activeGraphTab,
-    setActiveGraphTab,
     trendMonthLimit,
     setTrendMonthLimit,
     trendSeries,
@@ -858,6 +883,7 @@ export const useSpendingBoard = () => {
     retryLoad,
     monthlyTotals,
     compareRows,
+    graphSummary: summary,
 
     showAddModal,
     openAddModal,
