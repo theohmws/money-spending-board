@@ -1,3 +1,10 @@
+## [1.14.1](https://github.com/theohmws/money-spending-board/compare/v1.14.0...v1.14.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* prevent duplicate, misdated and lost transactions ([f86b1c9](https://github.com/theohmws/money-spending-board/commit/f86b1c96a50a77a4d77e94ddb03ac345200ed2b6))
+
 # [1.14.0](https://github.com/theohmws/money-spending-board/compare/v1.13.0...v1.14.0) (2026-12-23)
 
 
