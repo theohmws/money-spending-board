@@ -6,8 +6,8 @@ import { AddTransactionModal } from './AddTransactionModal';
 
 const t = I18N.en;
 
-const renderModal = (editingTxId: string | null = null) => {
-  const props = {
+const openModal = (editingTxId: string | null = null) => {
+  const handlers = {
     onTxAmountChange: jest.fn(),
     onTxNoteChange: jest.fn(),
     saveTransaction: jest.fn(),
@@ -28,15 +28,15 @@ const renderModal = (editingTxId: string | null = null) => {
       amountMissing={false}
       isSaving={false}
       isOnline
-      {...props}
+      {...handlers}
     />
   );
-  return props;
+  return handlers;
 };
 
 describe('AddTransactionModal', () => {
   it('passes what is typed to the form and saves it', () => {
-    const props = renderModal();
+    const { onTxAmountChange, onTxNoteChange, saveTransaction } = openModal();
     expect(
       screen.getByRole('dialog', { name: t.addTransaction })
     ).toBeInTheDocument();
@@ -49,17 +49,17 @@ describe('AddTransactionModal', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: t.saveTransactionBtn }));
 
-    expect(props.onTxAmountChange).toHaveBeenCalledWith('1200');
-    expect(props.onTxNoteChange).toHaveBeenCalledWith('coffee');
-    expect(props.saveTransaction).toHaveBeenCalledTimes(1);
+    expect(onTxAmountChange).toHaveBeenCalledWith('1200');
+    expect(onTxNoteChange).toHaveBeenCalledWith('coffee');
+    expect(saveTransaction).toHaveBeenCalledTimes(1);
   });
 
   it('offers delete only while editing', () => {
-    const props = renderModal('tx-1');
+    const { deleteEditingTx } = openModal('tx-1');
     expect(
       screen.getByRole('dialog', { name: t.editTransaction })
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: t.deleteLabel }));
-    expect(props.deleteEditingTx).toHaveBeenCalledTimes(1);
+    expect(deleteEditingTx).toHaveBeenCalledTimes(1);
   });
 });
