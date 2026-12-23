@@ -1,3 +1,10 @@
+# [1.16.0](https://github.com/theohmws/money-spending-board/compare/v1.15.0...v1.16.0) (2026-12-23)
+
+
+### Features
+
+* faster adding and one-tap review of transactions ([0a5eb2a](https://github.com/theohmws/money-spending-board/commit/0a5eb2ab6a1f26d69304d5328b5b3f65c58be4df))
+
 # [1.15.0](https://github.com/theohmws/money-spending-board/compare/v1.14.1...v1.15.0) (2026-12-23)
 
 
