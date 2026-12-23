@@ -1,10 +1,12 @@
 import { act, renderHook } from '@testing-library/react';
 
 import { I18N } from '@/utils/BoardConfig';
+import { todayStr } from '@/utils/boardHelpers';
 
 import {
   fetchAllTransactions,
   TRANSACTIONS_PAGE_SIZE,
+  UNDO_DELETE_MS,
   useTransactions,
 } from './useTransactions';
 
@@ -70,7 +72,7 @@ describe('useTransactions', () => {
           category: 'needs',
           note: 'Rent',
           amount: 500,
-          date: new Date().toISOString().slice(0, 10),
+          date: todayStr(),
         },
       ],
       error: null,
@@ -189,7 +191,7 @@ describe('useTransactions', () => {
 
   it('should delete a transaction via the shared client', async () => {
     const { client, selectRange } = makeClient();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr();
     selectRange.mockResolvedValueOnce({
       data: [
         {
@@ -223,7 +225,7 @@ describe('useTransactions', () => {
 
   it('should clear all transactions', async () => {
     const { client, selectRange } = makeClient();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr();
     selectRange.mockResolvedValueOnce({
       data: [
         {
@@ -316,7 +318,7 @@ describe('useTransactions', () => {
 
   it('should update (not insert) and replace the row in place when editing', async () => {
     const { client, selectRange, updateEq, updateSelect } = makeClient();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr();
     selectRange.mockResolvedValueOnce({
       data: [
         {
@@ -445,7 +447,7 @@ describe('useTransactions', () => {
 
   it('should keep the transaction and surface an error when deleting fails', async () => {
     const { client, selectRange, deleteEq } = makeClient();
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr();
     selectRange.mockResolvedValueOnce({
       data: [
         {
@@ -586,6 +588,140 @@ describe('useTransactions', () => {
 
     expect(saveError).toBe('Failed to fetch');
     expect(result.current.monthTx).toHaveLength(0);
+  });
+});
+
+describe('useTransactions data safety', () => {
+  const row = {
+    id: 'tx-1',
+    user_id: 'user-1',
+    type: 'expense',
+    category: 'needs',
+    note: 'Rent',
+    amount: 500,
+    date: todayStr(),
+    source: 'slip_ocr:BBL',
+    needs_review: true,
+    slip_ref: '2026-12-01T10:00:00+07:00',
+  };
+
+  const setup = async (rows: unknown[] = []) => {
+    const mocks = makeClient();
+    mocks.selectRange.mockResolvedValueOnce({ data: rows, error: null });
+    const clientRef = { current: mocks.client as any };
+    const { result } = renderHook(() =>
+      useTransactions(clientRef, 'user-1', t, locale)
+    );
+    await act(async () => {
+      result.current.load(mocks.client as any);
+      await flushPromises();
+    });
+    return { ...mocks, result };
+  };
+
+  it('inserts once when save is tapped twice before the first finishes', async () => {
+    const { result, insert, insertSelect } = await setup();
+    let finish: (value: unknown) => void = () => {};
+    insertSelect.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      })
+    );
+    act(() => {
+      result.current.openAddModal();
+      result.current.onTxAmountChange('55');
+    });
+
+    await act(async () => {
+      result.current.saveTransaction();
+      result.current.saveTransaction();
+    });
+    expect(result.current.isSaving).toBe(true);
+    await act(async () => {
+      finish({ data: null, error: null });
+      await flushPromises();
+    });
+
+    expect(insert).toHaveBeenCalledTimes(1);
+    expect(result.current.isSaving).toBe(false);
+    expect(result.current.monthTx).toHaveLength(1);
+  });
+
+  it('flags a missing amount until the user types one', async () => {
+    const { result, insert } = await setup();
+    act(() => result.current.openAddModal());
+    await act(async () => {
+      await result.current.saveTransaction();
+    });
+    expect(result.current.amountMissing).toBe(true);
+    expect(insert).not.toHaveBeenCalled();
+
+    act(() => result.current.onTxAmountChange('5'));
+    expect(result.current.amountMissing).toBe(false);
+  });
+
+  it('restores a deleted row with every original column', async () => {
+    const { result, insert, insertSelect } = await setup([row]);
+    insertSelect.mockResolvedValue({ data: [row], error: null });
+    await act(async () => {
+      await result.current.deleteTx('tx-1');
+    });
+    expect(result.current.monthTx).toHaveLength(0);
+    expect(result.current.deletedNote).toBe('Rent');
+
+    await act(async () => {
+      await result.current.undoDelete();
+    });
+    expect(insert).toHaveBeenCalledWith(row);
+    expect(result.current.monthTx).toEqual([row]);
+    expect(result.current.deletedNote).toBeNull();
+  });
+
+  it('keeps undo available when restoring fails', async () => {
+    const { result, insertSelect } = await setup([row]);
+    insertSelect.mockResolvedValue({ data: null, error: new Error('x') });
+    await act(async () => {
+      await result.current.deleteTx('tx-1');
+    });
+    await act(async () => {
+      await result.current.undoDelete();
+    });
+    expect(result.current.deleteError).toBe(t.undoDeleteError);
+    expect(result.current.deletedNote).toBe('Rent');
+  });
+
+  it('withdraws the undo offer after a while', async () => {
+    const { result } = await setup([row]);
+    jest.useFakeTimers();
+    try {
+      await act(async () => {
+        await result.current.deleteTx('tx-1');
+      });
+      act(() => {
+        jest.advanceTimersByTime(UNDO_DELETE_MS);
+      });
+      expect(result.current.deletedNote).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('reports a failed load and recovers on retry', async () => {
+    const { result, client, selectRange } = await setup();
+    selectRange.mockResolvedValueOnce({ data: null, error: new Error('x') });
+    await act(async () => {
+      result.current.load(client as any);
+      await flushPromises();
+    });
+    expect(result.current.loadStatus).toBe('error');
+
+    selectRange.mockResolvedValueOnce({ data: [row], error: null });
+    await act(async () => {
+      result.current.retryLoad();
+      await flushPromises();
+    });
+    expect(result.current.loadStatus).toBe('ready');
+    expect(result.current.monthTx).toEqual([row]);
   });
 });
 

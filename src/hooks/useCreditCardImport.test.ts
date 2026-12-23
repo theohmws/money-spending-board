@@ -336,6 +336,29 @@ describe('useCreditCardImport', () => {
     expect(result.current.importRows).toEqual([]);
   });
 
+  it('imports once when confirm is tapped twice', async () => {
+    mockExtractPdfText.mockResolvedValue('raw text');
+    mockParseKtcStatement.mockReturnValue([
+      { date: '2025-09-01', description: 'SHOPEETH', amount: 100 },
+    ]);
+    const { result } = renderHook(() =>
+      useCreditCardImport(t, [], guessCategory, bulkInsertTransactions)
+    );
+    await act(async () => {
+      await result.current.selectFile(file);
+    });
+
+    await act(async () => {
+      await Promise.all([
+        result.current.confirmImport(),
+        result.current.confirmImport(),
+      ]);
+    });
+
+    expect(bulkInsertTransactions).toHaveBeenCalledTimes(1);
+    expect(result.current.isConfirming).toBe(false);
+  });
+
   it('keeps the preview open and surfaces an error when the bulk insert fails', async () => {
     mockExtractPdfText.mockResolvedValue('raw text');
     mockParseKtcStatement.mockReturnValue([

@@ -21,7 +21,14 @@ export type ThemeTokens = {
 export const uid = () =>
   Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-export const todayStr = () => new Date().toISOString().slice(0, 10);
+// The device's own calendar day. Not `toISOString()`, which is UTC and so
+// still reads as yesterday until 07:00 in Thailand.
+export const localDateStr = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+
+export const todayStr = () => localDateStr(new Date());
 
 // Deep link that runs the user's companion Shortcut with the slip's photo
 // timestamp as text input. iOS gives no URL for a specific Photos asset, so

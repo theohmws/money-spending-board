@@ -15,6 +15,7 @@ type Props = Pick<
   | 'badgeColors'
   | 'startImport'
   | 'deleteError'
+  | 'loadStatus'
   | 'isOnline'
   | 'themeTokens'
 >;
@@ -27,6 +28,7 @@ export const TransactionList = ({
   badgeColors,
   startImport,
   deleteError,
+  loadStatus,
   isOnline,
   themeTokens,
 }: Props) => {
@@ -127,7 +129,15 @@ export const TransactionList = ({
       )}
 
       <div className="flex flex-col">
-        {transactionRows.length === 0 && (
+        {transactionRows.length === 0 && loadStatus === 'loading' && (
+          <div
+            role="status"
+            className="py-8 text-center text-sm text-muted-foreground"
+          >
+            {t.loadingLabel}
+          </div>
+        )}
+        {transactionRows.length === 0 && loadStatus === 'ready' && (
           <div className="flex flex-col items-center py-8 text-center">
             <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <Plus className="size-5" />

@@ -3,6 +3,7 @@
 import { Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { usePublicStats } from '@/hooks/usePublicStats';
 import { useSpendingBoard } from '@/hooks/useSpendingBoard';
@@ -143,6 +144,18 @@ export const BoardCard = () => {
             />
 
             <main className="flex flex-1 flex-col gap-5 px-4 pb-28 pt-5 sm:px-6">
+              {board.loadStatus === 'error' && (
+                <Alert variant="destructive">
+                  <div>{board.t.loadError}</div>
+                  <Button
+                    variant="outline"
+                    className="mt-1.5 justify-self-start text-foreground"
+                    onClick={board.retryLoad}
+                  >
+                    {board.t.retryLabel}
+                  </Button>
+                </Alert>
+              )}
               <BoardTabs
                 t={board.t}
                 activeTab={board.activeTab}
@@ -169,6 +182,7 @@ export const BoardCard = () => {
                     badgeColors={board.badgeColors}
                     startImport={board.startImport}
                     deleteError={board.deleteError}
+                    loadStatus={board.loadStatus}
                     isOnline={board.isOnline}
                     themeTokens={themeTokens}
                   />
@@ -231,6 +245,28 @@ export const BoardCard = () => {
           </Button>
         )}
 
+        {board.showApp && board.deletedNote !== null && (
+          <div
+            role="status"
+            className="fixed inset-x-4 bottom-24 z-20 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg bg-foreground py-1 pl-4 pr-2 text-sm text-background shadow-md"
+          >
+            <span className="min-w-0 truncate">
+              {board.t.transactionDeleted.replace(
+                '{note}',
+                () => board.deletedNote ?? ''
+              )}
+            </span>
+            <button
+              type="button"
+              onClick={board.undoDelete}
+              disabled={!board.isOnline}
+              className="h-11 shrink-0 rounded-md px-3 font-semibold underline underline-offset-4 outline-none focus-visible:ring focus-visible:ring-ring disabled:opacity-50"
+            >
+              {board.t.undoLabel}
+            </button>
+          </div>
+        )}
+
         {AppConfig.versionLabel && (
           <div className="px-6 pb-3 pt-1 text-center text-xs text-muted-foreground">
             {AppConfig.versionLabel}
@@ -252,6 +288,8 @@ export const BoardCard = () => {
         categoryOptions={board.categoryOptions}
         saveTransaction={board.saveTransaction}
         saveError={board.saveError}
+        amountMissing={board.amountMissing}
+        isSaving={board.isSaving}
         isOnline={board.isOnline}
       />
       <RatioModal
@@ -311,6 +349,7 @@ export const BoardCard = () => {
         editRowDescription={board.editRowDescription}
         editRowCategory={board.editRowCategory}
         confirmImport={board.confirmImport}
+        isConfirming={board.isConfirming}
         categoryChoices={board.categoryChoices}
       />
       <ImportSettingsModal
