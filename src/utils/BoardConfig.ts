@@ -301,6 +301,7 @@ export type I18nDict = {
   undoDeleteError: string;
   loadError: string;
   notePlaceholder: string;
+  pickDateLabel: string;
   importShortLabel: string;
   needsReviewCount: string;
   reviewAllDone: string;
@@ -564,6 +565,7 @@ export const I18N: Record<Lang, I18nDict> = {
     transactionDeleted: 'ลบ “{note}” แล้ว',
     undoLabel: 'เลิกทำ',
     undoDeleteError: 'กู้คืนรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+    pickDateLabel: 'เลือกวัน',
     notePlaceholder: 'เช่น ค่ากาแฟ (ไม่ใส่ก็ได้)',
     importShortLabel: 'นำเข้า PDF',
     needsReviewCount: 'รอตรวจสอบ {n} รายการ',
@@ -834,6 +836,7 @@ export const I18N: Record<Lang, I18nDict> = {
     offlineBanner:
       'You’re offline — changes won’t be saved until you’re back online.',
     savingLabel: 'Saving…',
+    pickDateLabel: 'Pick date',
     notePlaceholder: 'e.g. coffee (optional)',
     importShortLabel: 'Import PDF',
     needsReviewCount: '{n} to review',

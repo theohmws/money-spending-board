@@ -3,6 +3,7 @@
 import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 import type { ComponentProps, CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useKeyboardInset } from '@/hooks/useKeyboardInset';
 import { cn } from '@/utils/cn';
@@ -11,6 +12,9 @@ import { Button } from './button';
 
 export const Dialog = DialogPrimitive.Root;
 export const DialogClose = DialogPrimitive.Close;
+
+// Room a sticky footer (a 48px button and its padding) takes in a sheet.
+const SHEET_FOOTER_PX = 88;
 
 export const DialogContent = ({
   className,
@@ -25,7 +29,22 @@ export const DialogContent = ({
   // On phones, slide up from the bottom edge (and stay above the keyboard).
   sheet?: boolean;
 }) => {
-  const inset = useKeyboardInset();
+  const { inset, height } = useKeyboardInset();
+  const popupRef = useRef<HTMLDivElement>(null);
+
+  // The sheet gets shorter when the keyboard opens, so bring the focused
+  // field back into it. Scrolls the sheet only, never the page.
+  useEffect(() => {
+    const popup = popupRef.current;
+    const field = document.activeElement;
+    if (!sheet || !popup || !field || !popup.contains(field)) return;
+    const hidden =
+      field.getBoundingClientRect().bottom +
+      SHEET_FOOTER_PX -
+      popup.getBoundingClientRect().bottom;
+    if (hidden > 0) popup.scrollTop += hidden;
+  }, [sheet, inset, height]);
+
   return (
     <DialogPrimitive.Portal>
       <DialogPrimitive.Backdrop
@@ -33,14 +52,20 @@ export const DialogContent = ({
         className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm transition-opacity data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
       />
       <DialogPrimitive.Popup
+        ref={popupRef}
         data-slot="dialog-content"
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground outline-none ring-1 ring-foreground/10 transition-all data-[ending-style]:scale-95 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 sm:max-w-md',
+          'fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground outline-none ring-1 ring-foreground/10 transition-[opacity,transform] data-[ending-style]:scale-95 data-[starting-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0 sm:max-w-md',
           sheet &&
-            'max-sm:bottom-[var(--keyboard)] max-sm:top-auto max-sm:max-h-[calc(100dvh-2rem-var(--keyboard))] max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]',
+            'max-sm:bottom-[var(--keyboard)] max-sm:top-auto max-sm:max-h-[calc(var(--visible-height)-1rem)] max-sm:max-w-full max-sm:translate-y-0 max-sm:rounded-b-none max-sm:shadow-[0_200px_0_0] max-sm:shadow-popover max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]',
           className
         )}
-        style={{ '--keyboard': `${inset}px` } as CSSProperties}
+        style={
+          {
+            '--keyboard': `${inset}px`,
+            '--visible-height': height === null ? '100dvh' : `${height}px`,
+          } as CSSProperties
+        }
         {...props}
       >
         {children}

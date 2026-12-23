@@ -284,6 +284,7 @@ export const BoardCard = () => {
 
       <AddTransactionModal
         t={board.t}
+        lang={board.lang}
         showAddModal={board.showAddModal}
         editingTxId={board.editingTxId}
         closeAddModal={board.closeAddModal}
