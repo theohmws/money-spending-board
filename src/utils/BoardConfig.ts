@@ -262,6 +262,7 @@ export type I18nDict = {
   overviewTab: string;
   graphTab: string;
   taxTab: string;
+  moneyMapTab: string;
   trendTab: string;
   compareTab: string;
   chartThisMonth: string;
@@ -498,6 +499,7 @@ export const I18N: Record<Lang, I18nDict> = {
     overviewTab: 'ภาพรวม',
     graphTab: 'กราฟ',
     taxTab: 'ภาษี',
+    moneyMapTab: 'แผนที่เงิน',
     trendTab: 'แนวโน้ม',
     compareTab: 'เปรียบเทียบ',
     chartThisMonth: 'เดือนนี้',
@@ -744,6 +746,7 @@ export const I18N: Record<Lang, I18nDict> = {
     overviewTab: 'Overview',
     graphTab: 'Graph',
     taxTab: 'Tax',
+    moneyMapTab: 'Money map',
     trendTab: 'Trend',
     compareTab: 'Compare',
     chartThisMonth: 'This month',

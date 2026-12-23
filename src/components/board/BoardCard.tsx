@@ -20,6 +20,7 @@ import { CompareChart } from './CompareChart';
 import { ImportPreviewModal } from './ImportPreviewModal';
 import { ImportSettingsModal } from './ImportSettingsModal';
 import { LandingPage } from './LandingPage';
+import { MoneyMapPanel } from './MoneyMapPanel';
 import { ProfileModal } from './ProfileModal';
 import { RatioModal } from './RatioModal';
 import { TaxPanel } from './TaxPanel';
@@ -31,6 +32,8 @@ const HAS_LOGGED_IN_KEY = 'msb_has_logged_in';
 export const BoardCard = () => {
   const board = useSpendingBoard();
   const { isDesktop, themeTokens } = board;
+  // The money map has its own add button; two would be easy to mix up.
+  const showAddTransaction = board.showApp && board.activeTab !== 'map';
   const [showAuthForm, setShowAuthForm] = useState(false);
   const publicStats = usePublicStats(
     board.clientRef,
@@ -215,9 +218,17 @@ export const BoardCard = () => {
               {board.activeTab === 'tax' && (
                 <TaxPanel {...board.tax} isOnline={board.isOnline} />
               )}
+
+              {board.activeTab === 'map' && (
+                <MoneyMapPanel
+                  {...board.moneyMap}
+                  isOnline={board.isOnline}
+                  offlineMessage={board.t.offlineBanner}
+                />
+              )}
             </main>
 
-            {isDesktop && (
+            {showAddTransaction && isDesktop && (
               <div className="sticky bottom-0 bg-gradient-to-b from-transparent to-background to-30% px-6 pb-5 pt-4">
                 <Button
                   size="lg"
@@ -233,7 +244,7 @@ export const BoardCard = () => {
           </div>
         )}
 
-        {board.showApp && !isDesktop && (
+        {showAddTransaction && !isDesktop && (
           <Button
             size="icon-lg"
             onClick={board.openAddModal}

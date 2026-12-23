@@ -14,6 +14,7 @@ import {
 import { useDeviceCode } from '@/hooks/useDeviceCode';
 import { useI18n } from '@/hooks/useI18n';
 import { useImportCategoryRules } from '@/hooks/useImportCategoryRules';
+import { useMoneyMap } from '@/hooks/useMoneyMap';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useProfile } from '@/hooks/useProfile';
 import { useRatios } from '@/hooks/useRatios';
@@ -106,6 +107,12 @@ export const useSpendingBoard = () => {
     txSlice.transactions,
     lang
   );
+  const moneyMapSlice = useMoneyMap(
+    clientRefLocal,
+    resolvedUserId,
+    lang,
+    locale
+  );
   const { deviceCode, onDeviceCodeChange } = useDeviceCode();
   const creditCardImportSlice = useCreditCardImport(
     t,
@@ -121,9 +128,9 @@ export const useSpendingBoard = () => {
     'all' | 'needsReview'
   >('all');
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'graph' | 'tax'>(
-    'overview'
-  );
+  const [activeTab, setActiveTab] = useState<
+    'overview' | 'graph' | 'tax' | 'map'
+  >('overview');
   const [activeGraphTab, setActiveGraphTab] = useState<'trend' | 'compare'>(
     'trend'
   );
@@ -150,6 +157,7 @@ export const useSpendingBoard = () => {
       boardSettingsSlice.load(client);
       apiTokensSlice.load(client);
       taxSlice.load(client);
+      moneyMapSlice.load(client);
     },
     [
       txSlice.load,
@@ -160,6 +168,7 @@ export const useSpendingBoard = () => {
       boardSettingsSlice.load,
       apiTokensSlice.load,
       taxSlice.load,
+      moneyMapSlice.load,
     ]
   );
 
@@ -191,6 +200,7 @@ export const useSpendingBoard = () => {
     boardSettingsSlice.clear();
     apiTokensSlice.clear();
     taxSlice.clear();
+    moneyMapSlice.clear();
     setShowApiTokens(false);
   }, [
     authSignOut,
@@ -202,6 +212,7 @@ export const useSpendingBoard = () => {
     boardSettingsSlice.clear,
     apiTokensSlice.clear,
     taxSlice.clear,
+    moneyMapSlice.clear,
   ]);
 
   useEffect(() => {
@@ -818,6 +829,7 @@ export const useSpendingBoard = () => {
     activeTab,
     setActiveTab,
     tax: taxSlice,
+    moneyMap: moneyMapSlice,
     activeGraphTab,
     setActiveGraphTab,
     trendMonthLimit,
