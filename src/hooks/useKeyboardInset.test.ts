@@ -1,4 +1,6 @@
-import { keyboardInset } from './useKeyboardInset';
+import { act, renderHook } from '@testing-library/react';
+
+import { keyboardInset, useKeyboardInset } from './useKeyboardInset';
 
 describe('keyboardInset', () => {
   const viewport = { height: 844, offsetTop: 0, scale: 1 };
@@ -17,5 +19,27 @@ describe('keyboardInset', () => {
 
   it('ignores pinch zoom', () => {
     expect(keyboardInset(844, { height: 422, offsetTop: 0, scale: 2 })).toBe(0);
+  });
+});
+
+describe('useKeyboardInset', () => {
+  it('still knows the visible height after iOS scrolls to the field', () => {
+    const viewport = Object.assign(new EventTarget(), {
+      height: window.innerHeight - 390,
+      offsetTop: 0,
+      scale: 1,
+    });
+    Object.defineProperty(window, 'visualViewport', {
+      value: viewport,
+      configurable: true,
+    });
+    const { result } = renderHook(() => useKeyboardInset());
+    expect(result.current).toEqual({ inset: 390, height: viewport.height });
+
+    viewport.offsetTop = 390;
+    act(() => {
+      viewport.dispatchEvent(new Event('scroll'));
+    });
+    expect(result.current).toEqual({ inset: 0, height: viewport.height });
   });
 });

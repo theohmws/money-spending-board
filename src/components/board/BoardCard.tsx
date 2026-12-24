@@ -15,8 +15,6 @@ import { BoardHeader } from './BoardHeader';
 import { BottomNav } from './BottomNav';
 import { BudgetSplit } from './BudgetSplit';
 import { CategorySettingsModal } from './CategorySettingsModal';
-import { CompareChart } from './CompareChart';
-import { GraphTabs } from './GraphTabs';
 import { ImportPreviewModal } from './ImportPreviewModal';
 import { ImportSettingsModal } from './ImportSettingsModal';
 import { LandingPage } from './LandingPage';
@@ -191,31 +189,17 @@ export const BoardCard = () => {
               )}
 
               {board.activeTab === 'graph' && (
-                <>
-                  <GraphTabs
-                    t={board.t}
-                    activeGraphTab={board.activeGraphTab}
-                    setActiveGraphTab={board.setActiveGraphTab}
-                  />
-                  {board.activeGraphTab === 'trend' && (
-                    <TrendChart
-                      t={board.t}
-                      monthlyTotals={board.monthlyTotals}
-                      trendMonthLimit={board.trendMonthLimit}
-                      setTrendMonthLimit={board.setTrendMonthLimit}
-                      trendSeries={board.trendSeries}
-                      setTrendSeries={board.setTrendSeries}
-                      themeTokens={themeTokens}
-                    />
-                  )}
-                  {board.activeGraphTab === 'compare' && (
-                    <CompareChart
-                      t={board.t}
-                      compareRows={board.compareRows}
-                      themeTokens={themeTokens}
-                    />
-                  )}
-                </>
+                <TrendChart
+                  t={board.t}
+                  graphSummary={board.graphSummary}
+                  monthlyTotals={board.monthlyTotals}
+                  compareRows={board.compareRows}
+                  trendMonthLimit={board.trendMonthLimit}
+                  setTrendMonthLimit={board.setTrendMonthLimit}
+                  trendSeries={board.trendSeries}
+                  setTrendSeries={board.setTrendSeries}
+                  onMonthChange={board.onMonthChange}
+                />
               )}
 
               {board.activeTab === 'tax' && (
@@ -301,6 +285,7 @@ export const BoardCard = () => {
 
       <AddTransactionModal
         t={board.t}
+        lang={board.lang}
         showAddModal={board.showAddModal}
         editingTxId={board.editingTxId}
         closeAddModal={board.closeAddModal}

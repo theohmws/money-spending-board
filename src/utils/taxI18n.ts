@@ -27,6 +27,15 @@ export const DEDUCTION_FIELDS: {
   { id: 'children', kind: 'count' },
 ];
 
+// Shown up front; the rest wait behind "more deductions" until used.
+export const COMMON_DEDUCTIONS: DeductionId[] = [
+  'socialSecurity',
+  'providentFund',
+  'rmf',
+  'thaiEsg',
+  'lifeInsurance',
+];
+
 export type TaxDict = {
   title: string;
   yearLabel: string;
@@ -52,6 +61,7 @@ export type TaxDict = {
   even: string;
   deductionsTitle: string;
   deductionsDesc: string;
+  moreDeductions: (count: number) => string;
   roomLeft: string;
   full: string;
   people: string;
@@ -101,6 +111,7 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     deductionsTitle: 'ค่าลดหย่อน',
     deductionsDesc:
       'ใส่ยอดที่จ่ายหรือซื้อไปแล้วในปีนี้ แอปจะบอกว่ายังใช้สิทธิได้อีกเท่าไหร่',
+    moreDeductions: (count) => `ค่าลดหย่อนอื่น ๆ อีก ${count} อย่าง`,
     roomLeft: 'ใช้สิทธิได้อีก',
     full: 'เต็มสิทธิแล้ว',
     people: 'คน',
@@ -169,6 +180,7 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     deductionsTitle: 'Deductions',
     deductionsDesc:
       'Enter what you already paid or bought this year to see how much room is left.',
+    moreDeductions: (count) => `${count} more deductions`,
     roomLeft: 'Room left',
     full: 'Maxed out',
     people: 'people',

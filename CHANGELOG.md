@@ -1,3 +1,24 @@
+## [1.18.2](https://github.com/theohmws/money-spending-board/compare/v1.18.1...v1.18.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* keep the save button above the iPhone keyboard and align date buttons ([bd24ff3](https://github.com/theohmws/money-spending-board/commit/bd24ff3ea802e98903989807e99e409da21eb207))
+
+## [1.18.1](https://github.com/theohmws/money-spending-board/compare/v1.18.0...v1.18.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **fonts:** self-host IBM Plex fonts so builds never download them ([9ac6adb](https://github.com/theohmws/money-spending-board/commit/9ac6adbf5b72b9a9a52bd864c639810d061b4cf8))
+
+# [1.18.0](https://github.com/theohmws/money-spending-board/compare/v1.17.0...v1.18.0) (2026-12-23)
+
+
+### Features
+
+* clearer spending graph and shorter tax page ([9b30056](https://github.com/theohmws/money-spending-board/commit/9b300563605d8fb8111cdc819442786c4b576048))
+
 # [1.17.0](https://github.com/theohmws/money-spending-board/compare/v1.16.0...v1.17.0) (2026-12-23)
 
 

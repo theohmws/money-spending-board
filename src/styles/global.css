@@ -33,8 +33,10 @@
   --chart-5: oklch(0.28 0.015 70);
   --sidebar: oklch(0.972 0.013 88);
 
-  --font-sans: var(--font-plex), var(--font-plex-thai), ui-sans-serif,
-    system-ui, sans-serif;
+  /* The -ext subset goes first: --font-plex ends in an Arial fallback that
+     would otherwise win for its characters. */
+  --font-sans: var(--font-plex-ext), var(--font-plex), var(--font-plex-thai),
+    ui-sans-serif, system-ui, sans-serif;
 
   color-scheme: light;
 }

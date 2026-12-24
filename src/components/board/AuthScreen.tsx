@@ -105,43 +105,55 @@ export const AuthScreen = ({
         </div>
       )}
 
-      <div className="mt-4 flex flex-col gap-3">
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="auth-email">{t.email}</Label>
-          <Input
-            id="auth-email"
-            type="email"
-            value={authForm.email}
-            onChange={(e) => onAuthEmailChange(e.target.value)}
-            placeholder="you@example.com"
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="auth-password">{t.password}</Label>
-          <Input
-            id="auth-password"
-            type="password"
-            value={authForm.password}
-            onChange={(e) => onAuthPasswordChange(e.target.value)}
-            placeholder="••••••••"
-          />
-        </div>
-      </div>
-
-      {authError && (
-        <Alert variant="destructive" className="mt-3">
-          {authError}
-        </Alert>
-      )}
-
-      <Button
-        size="lg"
-        onClick={submitAuth}
-        disabled={authLoading}
-        className="mt-5"
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!authLoading) submitAuth();
+        }}
       >
-        {authButtonLabel}
-      </Button>
+        <div className="mt-4 flex flex-col gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="auth-email">{t.email}</Label>
+            <Input
+              id="auth-email"
+              type="email"
+              autoComplete="email"
+              value={authForm.email}
+              onChange={(e) => onAuthEmailChange(e.target.value)}
+              placeholder="you@example.com"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="auth-password">{t.password}</Label>
+            <Input
+              id="auth-password"
+              type="password"
+              autoComplete={
+                authMode === 'signin' ? 'current-password' : 'new-password'
+              }
+              value={authForm.password}
+              onChange={(e) => onAuthPasswordChange(e.target.value)}
+              placeholder="••••••••"
+            />
+          </div>
+        </div>
+
+        {authError && (
+          <Alert variant="destructive" className="mt-3">
+            {authError}
+          </Alert>
+        )}
+
+        <Button
+          size="lg"
+          type="submit"
+          disabled={authLoading}
+          className="mt-5 w-full"
+        >
+          {authButtonLabel}
+        </Button>
+      </form>
 
       <Button
         variant="ghost"

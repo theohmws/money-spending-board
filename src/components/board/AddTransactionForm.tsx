@@ -1,17 +1,19 @@
-import { Trash2 } from 'lucide-react';
+import { CalendarDays, Trash2 } from 'lucide-react';
 
 import { Alert } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MoneyInput } from '@/components/ui/money-input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { useSpendingBoard } from '@/hooks/useSpendingBoard';
 import { localDateStr } from '@/utils/boardHelpers';
+import { cn } from '@/utils/cn';
 
 export type AddTransactionFormProps = Pick<
   ReturnType<typeof useSpendingBoard>,
   | 't'
+  | 'lang'
   | 'editingTxId'
   | 'txType'
   | 'setTxType'
@@ -32,6 +34,7 @@ export type AddTransactionFormProps = Pick<
 // demo can show it without opening a dialog.
 export const AddTransactionForm = ({
   t,
+  lang,
   editingTxId,
   txType,
   setTxType,
@@ -58,11 +61,25 @@ export const AddTransactionForm = ({
     { label: t.today, value: localDateStr(today) },
     { label: t.yesterday, value: localDateStr(yesterday) },
   ];
+  const isOtherDay = !dayShortcuts.some((day) => day.value === txForm.date);
+  const otherDayLabel =
+    isOtherDay && txForm.date
+      ? new Date(`${txForm.date}T00:00:00`).toLocaleDateString(
+          lang === 'th' ? 'th-TH' : 'en-GB',
+          {
+            day: 'numeric',
+            month: 'short',
+            year: txForm.date.startsWith(`${today.getFullYear()}-`)
+              ? undefined
+              : '2-digit',
+          }
+        )
+      : t.pickDateLabel;
 
   return (
     <form
       noValidate
-      className="grid gap-4"
+      className="-mb-4 grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         saveTransaction();
@@ -144,7 +161,7 @@ export const AddTransactionForm = ({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="tx-date">{t.date}</Label>
-        <div className="grid grid-cols-2 gap-2 min-[360px]:grid-cols-[1fr_1fr_1.5fr]">
+        <div className="grid grid-cols-3 gap-2">
           {dayShortcuts.map((day) => (
             <Button
               key={day.value}
@@ -156,13 +173,34 @@ export const AddTransactionForm = ({
               {day.label}
             </Button>
           ))}
-          <Input
-            id="tx-date"
-            type="date"
-            value={txForm.date}
-            onChange={(e) => onTxDateChange(e.target.value)}
-            className="h-11 max-[359px]:col-span-2"
-          />
+          {/* Browsers size and word date fields differently (iOS makes
+              them taller and wider), so the real field is invisible on
+              top of a cell that matches the two buttons. */}
+          <div
+            className={cn(
+              buttonVariants({
+                variant: isOtherDay ? 'default' : 'outline',
+              }),
+              'relative h-11 overflow-hidden focus-within:ring focus-within:ring-ring/50'
+            )}
+          >
+            <CalendarDays aria-hidden="true" />
+            <span aria-hidden="true">{otherDayLabel}</span>
+            <input
+              id="tx-date"
+              type="date"
+              value={txForm.date}
+              onChange={(e) => onTxDateChange(e.target.value)}
+              onClick={(e) => {
+                try {
+                  e.currentTarget.showPicker();
+                } catch {
+                  // Not supported here; the tap opens the picker itself.
+                }
+              }}
+              className="absolute inset-0 size-full cursor-pointer appearance-none text-base opacity-0"
+            />
+          </div>
         </div>
       </div>
 
@@ -172,7 +210,8 @@ export const AddTransactionForm = ({
         </Alert>
       )}
 
-      <div className="flex gap-2">
+      {/* Stays in view above the keyboard while the fields scroll. */}
+      <div className="sticky -bottom-4 z-[1] -mx-4 -mt-2 flex gap-2 bg-popover px-4 pb-4 pt-2 shadow-[0_2rem_0_0] shadow-popover">
         {isEditing && (
           <Button
             variant="destructive"

@@ -17,6 +17,7 @@ const openModal = (editingTxId: string | null = null) => {
   render(
     <AddTransactionModal
       t={t}
+      lang="en"
       showAddModal
       editingTxId={editingTxId}
       txType="expense"

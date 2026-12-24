@@ -1,24 +1,12 @@
 import '@/styles/global.css';
 
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Sans, IBM_Plex_Sans_Thai } from 'next/font/google';
 import type { ReactNode } from 'react';
 
 import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistration';
+import { fontPlex, fontPlexExt, fontPlexThai } from '@/fonts';
 import { AppConfig } from '@/utils/AppConfig';
 import { iconUrl } from '@/utils/iconUrl';
-
-const fontPlex = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-plex',
-});
-
-const fontPlexThai = IBM_Plex_Sans_Thai({
-  subsets: ['thai', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-plex-thai',
-});
 
 // Runs before first paint so the saved theme/palette doesn't flash.
 const THEME_INIT = `try{var d=document.documentElement,m=localStorage.getItem('msb_theme'),p=localStorage.getItem('msb_palette');if(m==='dark')d.classList.add('dark');if(p&&p!=='edamame')d.setAttribute('data-palette',p)}catch(e){}`;
@@ -54,7 +42,7 @@ export const metadata: Metadata = {
 const RootLayout = ({ children }: { children: ReactNode }) => (
   <html
     lang={AppConfig.locale}
-    className={`${fontPlex.variable} ${fontPlexThai.variable}`}
+    className={`${fontPlexExt.variable} ${fontPlex.variable} ${fontPlexThai.variable}`}
     suppressHydrationWarning
   >
     <head>

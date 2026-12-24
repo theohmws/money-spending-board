@@ -358,6 +358,7 @@ export const buildDemoBoard = (
     },
     form: {
       t,
+      lang,
       editingTxId: null,
       txType: 'expense' as const,
       setTxType: noop,
