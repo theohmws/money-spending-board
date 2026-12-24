@@ -1,3 +1,16 @@
+# [1.19.0](https://github.com/theohmws/money-spending-board/compare/v1.18.2...v1.19.0) (2026-12-24)
+
+
+### Bug Fixes
+
+* **landing:** keep the demo playing after several scroll changes at once ([e7200c1](https://github.com/theohmws/money-spending-board/commit/e7200c1aaa650db415b8ae9ace1d69a2564334af))
+* **landing:** match the board's async handler types in the demo ([7f542b0](https://github.com/theohmws/money-spending-board/commit/7f542b0ac9e3e92da9bbba09a35bbdee1a967f1a))
+
+
+### Features
+
+* **landing:** show the app in use with a self-playing demo ([f6a614f](https://github.com/theohmws/money-spending-board/commit/f6a614fe40bbda95c5b0f68bb71803013ee83dbf))
+
 ## [1.18.2](https://github.com/theohmws/money-spending-board/compare/v1.18.1...v1.18.2) (2026-12-23)
 
 
