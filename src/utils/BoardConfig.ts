@@ -195,6 +195,11 @@ export type I18nDict = {
   landingSubhead: string;
   landingGetStarted: string;
   landingSignIn: string;
+  landingDemoTitle: string;
+  landingDemoNote: string;
+  landingDemoPlay: string;
+  landingDemoPause: string;
+  landingDemoScenes: { title: string; desc: string }[];
   landingFeaturesTitle: string;
   landingStatUsers: string;
   landingStatTransactions: string;
@@ -420,6 +425,24 @@ export const I18N: Record<Lang, I18nDict> = {
       'บอร์ดบันทึกรายรับรายจ่ายส่วนตัว แบ่งงบตามหลัก 50/30/20 ดูแนวโน้มการใช้จ่าย และนำเข้ารายการจากสลิปหรือใบแจ้งหนี้บัตรเครดิตได้ในไม่กี่ขั้นตอน',
     landingGetStarted: 'เริ่มใช้งานฟรี',
     landingSignIn: 'เข้าสู่ระบบ',
+    landingDemoTitle: 'ดูตัวอย่างการใช้งานจริง',
+    landingDemoNote: 'หน้าจอเดียวกับในแอป ใส่ข้อมูลสมมติไว้ให้ดู',
+    landingDemoPlay: 'เล่น',
+    landingDemoPause: 'หยุด',
+    landingDemoScenes: [
+      {
+        title: 'จดรายจ่าย',
+        desc: 'กดปุ่ม + ใส่จำนวนเงิน เลือกหมวด แล้วบันทึก',
+      },
+      {
+        title: 'เห็นงบที่เหลือทันที',
+        desc: 'แต่ละหมวดบอกว่าเหลือเท่าไร ถ้าเกินงบจะขึ้นเป็นสีแดง',
+      },
+      {
+        title: 'สลิปเข้าบอร์ดเอง',
+        desc: 'ส่งสลิปจาก iPhone ด้วย Shortcuts แล้วกดยืนยันครั้งเดียว',
+      },
+    ],
     landingFeaturesTitle: 'ฟีเจอร์ทั้งหมด',
     landingStatUsers: 'ผู้ใช้งาน',
     landingStatTransactions: 'รายการที่บันทึกแล้ว',
@@ -694,6 +717,24 @@ export const I18N: Record<Lang, I18nDict> = {
       'A personal income and expense board with a 50/30/20 budget split, spending trends, and quick imports from bank slips and credit-card statements.',
     landingGetStarted: 'Get started free',
     landingSignIn: 'Sign in',
+    landingDemoTitle: 'See it in use',
+    landingDemoNote: 'The same screens as the app, filled with made-up data',
+    landingDemoPlay: 'Play',
+    landingDemoPause: 'Pause',
+    landingDemoScenes: [
+      {
+        title: 'Write down an expense',
+        desc: 'Tap +, enter the amount, pick a category and save.',
+      },
+      {
+        title: 'See what’s left right away',
+        desc: 'Each category shows what’s left, and turns red once you go over.',
+      },
+      {
+        title: 'Bank slips add themselves',
+        desc: 'Send a slip from your iPhone with Shortcuts, then confirm it with one tap.',
+      },
+    ],
     landingFeaturesTitle: 'What you get',
     landingStatUsers: 'users',
     landingStatTransactions: 'transactions logged',

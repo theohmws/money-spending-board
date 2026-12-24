@@ -5,10 +5,11 @@ import type { PublicStats } from '@/hooks/usePublicStats';
 import type { useSpendingBoard } from '@/hooks/useSpendingBoard';
 
 import { CountUp } from './CountUp';
+import { LandingDemo } from './LandingDemo';
 
 type Props = Pick<
   ReturnType<typeof useSpendingBoard>,
-  't' | 'lang' | 'toggleLang'
+  't' | 'lang' | 'toggleLang' | 'themeTokens'
 > & {
   stats: PublicStats | null;
   onGetStarted: () => void;
@@ -19,6 +20,7 @@ export const LandingPage = ({
   t,
   lang,
   toggleLang,
+  themeTokens,
   stats,
   onGetStarted,
   onSignIn,
@@ -88,6 +90,8 @@ export const LandingPage = ({
           ))}
         </dl>
       )}
+
+      <LandingDemo t={t} lang={lang} themeTokens={themeTokens} />
 
       <h2 className="mt-14 text-lg font-semibold">{t.landingFeaturesTitle}</h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
