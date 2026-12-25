@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useApiTokens } from '@/hooks/useApiTokens';
 import type { BoardSupabaseClient } from '@/hooks/useAuthSession';
@@ -15,6 +15,7 @@ import { useDeviceCode } from '@/hooks/useDeviceCode';
 import { useI18n } from '@/hooks/useI18n';
 import { useImportCategoryRules } from '@/hooks/useImportCategoryRules';
 import { useMoneyMap } from '@/hooks/useMoneyMap';
+import { useMoneyMapSharing } from '@/hooks/useMoneyMapSharing';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useProfile } from '@/hooks/useProfile';
 import { useRatios } from '@/hooks/useRatios';
@@ -114,6 +115,12 @@ export const useSpendingBoard = () => {
     lang,
     locale
   );
+  const moneyMapSharingSlice = useMoneyMapSharing(
+    clientRefLocal,
+    resolvedUserId,
+    lang,
+    locale
+  );
   const { deviceCode, onDeviceCodeChange } = useDeviceCode();
   const creditCardImportSlice = useCreditCardImport(
     t,
@@ -152,6 +159,7 @@ export const useSpendingBoard = () => {
       apiTokensSlice.load(client);
       taxSlice.load(client);
       moneyMapSlice.load(client);
+      moneyMapSharingSlice.load(client);
     },
     [
       txSlice.load,
@@ -163,6 +171,7 @@ export const useSpendingBoard = () => {
       apiTokensSlice.load,
       taxSlice.load,
       moneyMapSlice.load,
+      moneyMapSharingSlice.load,
     ]
   );
 
@@ -195,6 +204,7 @@ export const useSpendingBoard = () => {
     apiTokensSlice.clear();
     taxSlice.clear();
     moneyMapSlice.clear();
+    moneyMapSharingSlice.clear();
     setShowApiTokens(false);
     setActiveTab('overview');
   }, [
@@ -208,6 +218,7 @@ export const useSpendingBoard = () => {
     apiTokensSlice.clear,
     taxSlice.clear,
     moneyMapSlice.clear,
+    moneyMapSharingSlice.clear,
   ]);
 
   const toggleRuleInfo = useCallback(
@@ -346,6 +357,12 @@ export const useSpendingBoard = () => {
     setActiveTab(tab);
     window.scrollTo(0, 0);
   }, []);
+
+  // Whoever opened a family invite link came for the map, not the overview.
+  const { hasInvite } = moneyMapSharingSlice;
+  useEffect(() => {
+    if (hasInvite) setActiveTab('map');
+  }, [hasInvite]);
 
   const openImportSettings = useCallback(() => setShowImportSettings(true), []);
   const closeImportSettings = useCallback(
@@ -852,6 +869,9 @@ export const useSpendingBoard = () => {
     goToTab,
     tax: taxSlice,
     moneyMap: moneyMapSlice,
+    moneyMapSharing: moneyMapSharingSlice,
+    // How the user is introduced to family they invite.
+    ownerName: profile.name.trim() || session?.user.email || '',
     trendMonthLimit,
     setTrendMonthLimit,
     trendSeries,

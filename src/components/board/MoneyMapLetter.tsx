@@ -8,9 +8,14 @@ import type { useMoneyMap } from '@/hooks/useMoneyMap';
 type Props = Pick<
   ReturnType<typeof useMoneyMap>,
   'mt' | 'letter' | 'letterText'
->;
+> & { privacyNote: string };
 
-export const MoneyMapLetter = ({ mt, letter, letterText }: Props) => {
+export const MoneyMapLetter = ({
+  mt,
+  letter,
+  letterText,
+  privacyNote,
+}: Props) => {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>(
     'idle'
   );
@@ -64,7 +69,7 @@ export const MoneyMapLetter = ({ mt, letter, letterText }: Props) => {
         </span>
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        {mt.letterPrivacy}
+        {privacyNote}
       </p>
 
       <Card>

@@ -11,11 +11,15 @@ const toBase64Url = (bytes: Uint8Array) =>
     .replace(/\//g, '_')
     .replace(/=+$/, '');
 
-export const generateApiToken = () => {
+// 256 random bits as 43 URL-safe characters.
+export const generateRandomCode = () => {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
-  return `${API_TOKEN_PREFIX}${toBase64Url(bytes)}`;
+  return toBase64Url(bytes);
 };
+
+export const generateApiToken = () =>
+  `${API_TOKEN_PREFIX}${generateRandomCode()}`;
 
 export const hashApiToken = async (token: string) => {
   const digest = await crypto.subtle.digest(

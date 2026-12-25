@@ -64,6 +64,44 @@ export type MoneyMapDict = {
   letterSteps: string[];
   letterNote: string;
   approx: (amount: string) => string;
+  shareTitle: string;
+  shareIntro: string;
+  shareLabel: string;
+  sharePlaceholder: string;
+  shareCreate: string;
+  shareCreating: string;
+  shareLinkReady: (label: string) => string;
+  shareLinkNote: string;
+  shareCopy: string;
+  shareSend: string;
+  shareMessage: string;
+  shareDone: string;
+  shareNobody: string;
+  shareLoadError: string;
+  shareError: string;
+  sharePending: (date: string) => string;
+  shareExpired: string;
+  shareViewing: (email: string) => string;
+  shareRevoke: string;
+  shareRevokeConfirm: string;
+  cancel: string;
+  inviteTitle: string;
+  inviteIntro: string;
+  inviteAccept: string;
+  inviteAccepting: string;
+  inviteDecline: string;
+  inviteInvalid: string;
+  inviteError: string;
+  inviteSignIn: string;
+  sharedTitle: string;
+  sharedName: (owner: string) => string;
+  sharedOpen: string;
+  sharedNote: string;
+  sharedEmpty: string;
+  sharedPrivacy: string;
+  sharedLeave: string;
+  sharedLeaveConfirm: string;
+  sharedBack: string;
   categories: Record<MoneyMapCategory, string>;
   gaps: Record<MoneyMapGap, string>;
 };
@@ -127,8 +165,7 @@ export const MONEY_MAP_I18N: Record<Lang, MoneyMapDict> = {
     copyError: 'คัดลอกไม่ได้ ลองดาวน์โหลดเป็นไฟล์แทน',
     downloadLetter: 'ดาวน์โหลดเป็นไฟล์',
     letterEmpty: 'เพิ่มรายการก่อน แล้วจดหมายจะสร้างให้เอง',
-    letterPrivacy:
-      'จดหมายนี้มีข้อมูลการเงินของคุณ ส่งให้เฉพาะคนที่ไว้ใจ คนอื่นเปิดดูในแอปไม่ได้',
+    letterPrivacy: 'จดหมายนี้มีข้อมูลการเงินของคุณ ส่งให้เฉพาะคนที่ไว้ใจ',
     letterTitle: 'ถึงครอบครัว',
     letterIntro: 'ถ้าวันหนึ่งฉันไม่อยู่ นี่คือที่ที่เงินและเอกสารของฉันอยู่',
     letterUpdated: (date) => `อัปเดตล่าสุด ${date}`,
@@ -143,6 +180,48 @@ export const MONEY_MAP_I18N: Record<Lang, MoneyMapDict> = {
     letterNote:
       'ขั้นตอนข้างบนเป็นแนวทางทั่วไป ควรสอบถามธนาคาร บริษัทประกัน หรือทนายอีกครั้ง',
     approx: (amount) => `ประมาณ ${amount}`,
+    shareTitle: 'ให้ครอบครัวเปิดดูในแอป',
+    shareIntro:
+      'คนที่คุณเชิญจะเห็นจดหมายด้านล่างฉบับล่าสุดเสมอ รวมถึงมูลค่าและหนี้สิน แต่แก้ไขไม่ได้ และไม่เห็นรายรับรายจ่ายของคุณ',
+    shareLabel: 'เชิญใคร',
+    sharePlaceholder: 'เช่น แม่',
+    shareCreate: 'สร้างลิงก์เชิญ',
+    shareCreating: 'กำลังสร้าง…',
+    shareLinkReady: (label) => `ลิงก์สำหรับ “${label}” พร้อมแล้ว`,
+    shareLinkNote:
+      'ใช้ได้คนเดียว ภายใน 7 วัน ส่งให้เจ้าตัวโดยตรง เพราะใครเปิดก่อนก็ได้สิทธิ์ดู ลิงก์นี้แสดงแค่ครั้งเดียว',
+    shareCopy: 'คัดลอกลิงก์',
+    shareSend: 'ส่งลิงก์',
+    shareMessage: 'เปิดลิงก์นี้เพื่อดูแผนที่เงินของฉัน',
+    shareDone: 'เสร็จแล้ว',
+    shareNobody: 'ยังไม่มีใครดูได้นอกจากคุณ',
+    shareLoadError: 'โหลดรายชื่อคนที่ดูได้ไม่สำเร็จ',
+    shareError: 'ทำรายการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+    sharePending: (date) => `ยังไม่เปิดลิงก์ · ใช้ได้ถึง ${date}`,
+    shareExpired: 'ลิงก์หมดอายุแล้ว',
+    shareViewing: (email) => `ดูได้อยู่ · ${email}`,
+    shareRevoke: 'ยกเลิกสิทธิ์',
+    shareRevokeConfirm: 'ยืนยันยกเลิก',
+    cancel: 'เก็บไว้',
+    inviteTitle: 'มีคนชวนคุณดูแผนที่เงิน',
+    inviteIntro: 'เมื่อกดเปิดดู คนที่ชวนจะเห็นอีเมลที่คุณใช้เข้าสู่ระบบ',
+    inviteAccept: 'เปิดดู',
+    inviteAccepting: 'กำลังเปิด…',
+    inviteDecline: 'ไม่ใช่ตอนนี้',
+    inviteInvalid:
+      'ลิงก์เชิญนี้ใช้ไม่ได้แล้ว อาจหมดอายุ ถูกยกเลิก หรือมีคนใช้ไปแล้ว ขอลิงก์ใหม่จากคนที่ชวนคุณ',
+    inviteError: 'เปิดลิงก์เชิญไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+    inviteSignIn:
+      'มีคนชวนคุณดูแผนที่เงิน เข้าสู่ระบบก่อนเพื่อเปิดดู ถ้ายังไม่มีบัญชี สมัครได้ฟรี',
+    sharedTitle: 'แผนที่เงินที่แชร์กับคุณ',
+    sharedName: (owner) => `แผนที่เงินของ ${owner}`,
+    sharedOpen: 'เปิดดู',
+    sharedNote: 'ดูได้อย่างเดียว เจ้าของแก้ไขเมื่อไหร่ ที่นี่จะอัปเดตตาม',
+    sharedEmpty: 'ยังไม่มีรายการให้ดู หรือเจ้าของยกเลิกสิทธิ์แล้ว',
+    sharedPrivacy: 'มีข้อมูลการเงินของเจ้าของ อย่าส่งต่อให้คนอื่น',
+    sharedLeave: 'เลิกดูแผนที่นี้',
+    sharedLeaveConfirm: 'ยืนยันเลิกดู',
+    sharedBack: 'กลับไปแผนที่เงิน',
     categories: {
       bank: 'บัญชีธนาคาร',
       insurance: 'ประกันชีวิต / สุขภาพ',
@@ -218,7 +297,7 @@ export const MONEY_MAP_I18N: Record<Lang, MoneyMapDict> = {
     downloadLetter: 'Download file',
     letterEmpty: 'Add an item first and the letter writes itself.',
     letterPrivacy:
-      'This letter contains your financial details. Send it only to people you trust; nobody else can open it in the app.',
+      'This letter contains your financial details. Send it only to people you trust.',
     letterTitle: 'To my family',
     letterIntro:
       'If one day I’m not here, this is where my money and documents are.',
@@ -234,6 +313,50 @@ export const MONEY_MAP_I18N: Record<Lang, MoneyMapDict> = {
     letterNote:
       'These steps are general guidance. Check with the bank, insurer or a lawyer.',
     approx: (amount) => `about ${amount}`,
+    shareTitle: 'Let family view it in the app',
+    shareIntro:
+      'People you invite always see the latest version of the letter below, including values and debts. They can’t change it, and they don’t see your income or spending.',
+    shareLabel: 'Who to invite',
+    sharePlaceholder: 'e.g. Mum',
+    shareCreate: 'Create invite link',
+    shareCreating: 'Creating…',
+    shareLinkReady: (label) => `The link for “${label}” is ready`,
+    shareLinkNote:
+      'Works for one person, for 7 days. Send it to them directly: whoever opens it first gets access. This link is only shown once.',
+    shareCopy: 'Copy link',
+    shareSend: 'Send link',
+    shareMessage: 'Open this link to see my money map',
+    shareDone: 'Done',
+    shareNobody: 'Nobody can see it but you.',
+    shareLoadError: 'Could not load the list of people who can view it.',
+    shareError: 'That didn’t work. Please try again.',
+    sharePending: (date) => `Not opened yet · valid until ${date}`,
+    shareExpired: 'Link expired',
+    shareViewing: (email) => `Can view · ${email}`,
+    shareRevoke: 'Remove access',
+    shareRevokeConfirm: 'Confirm removal',
+    cancel: 'Keep',
+    inviteTitle: 'You’re invited to view a money map',
+    inviteIntro:
+      'When you open it, the person who invited you will see the email you sign in with.',
+    inviteAccept: 'Open it',
+    inviteAccepting: 'Opening…',
+    inviteDecline: 'Not now',
+    inviteInvalid:
+      'This invite link no longer works. It may have expired, been cancelled or been used already. Ask the person who invited you for a new one.',
+    inviteError: 'Could not open the invite. Please try again.',
+    inviteSignIn:
+      'You’re invited to view a money map. Sign in to open it, or sign up for free if you don’t have an account.',
+    sharedTitle: 'Shared with you',
+    sharedName: (owner) => `${owner}’s money map`,
+    sharedOpen: 'Open',
+    sharedNote: 'View only. It updates whenever the owner changes it.',
+    sharedEmpty: 'There is nothing to see yet, or the owner removed access.',
+    sharedPrivacy:
+      'This contains the owner’s financial details. Don’t pass it on.',
+    sharedLeave: 'Stop viewing this map',
+    sharedLeaveConfirm: 'Confirm, stop viewing',
+    sharedBack: 'Back to money map',
     categories: {
       bank: 'Bank accounts',
       insurance: 'Life / health insurance',

@@ -32,9 +32,12 @@ export const BoardCard = () => {
   const board = useSpendingBoard();
   const { themeTokens } = board;
   const [showAuthForm, setShowAuthForm] = useState(false);
+  const { hasInvite } = board.moneyMapSharing;
+  // Someone invited to a money map has to sign in, so skip the landing page.
+  const showAuth = showAuthForm || hasInvite;
   const publicStats = usePublicStats(
     board.clientRef,
-    board.showLogin && !showAuthForm
+    board.showLogin && !showAuth
   );
 
   // The landing page is for visitors who have never signed in on this
@@ -89,7 +92,7 @@ export const BoardCard = () => {
           </div>
         )}
 
-        {board.showLogin && !showAuthForm && (
+        {board.showLogin && !showAuth && (
           <LandingPage
             t={board.t}
             lang={board.lang}
@@ -107,9 +110,10 @@ export const BoardCard = () => {
           />
         )}
 
-        {board.showLogin && showAuthForm && (
+        {board.showLogin && showAuth && (
           <AuthScreen
             t={board.t}
+            notice={hasInvite ? board.moneyMap.mt.inviteSignIn : null}
             lang={board.lang}
             toggleLang={board.toggleLang}
             authMode={board.authMode}
@@ -209,6 +213,8 @@ export const BoardCard = () => {
               {board.activeTab === 'map' && (
                 <MoneyMapPanel
                   {...board.moneyMap}
+                  sharing={board.moneyMapSharing}
+                  ownerName={board.ownerName}
                   isOnline={board.isOnline}
                   offlineMessage={board.t.offlineBanner}
                   backLabel={board.t.profileTitle}
