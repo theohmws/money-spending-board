@@ -7,6 +7,7 @@ import { ServiceWorkerRegistration } from '@/components/ServiceWorkerRegistratio
 import { fontPlex, fontPlexExt, fontPlexThai } from '@/fonts';
 import { AppConfig } from '@/utils/AppConfig';
 import { iconUrl } from '@/utils/iconUrl';
+import { SITE_URL } from '@/utils/siteUrl';
 
 // Runs before first paint so the saved theme/palette doesn't flash.
 const THEME_INIT = `try{var d=document.documentElement,m=localStorage.getItem('msb_theme'),p=localStorage.getItem('msb_palette');if(m==='dark')d.classList.add('dark');if(p&&p!=='edamame')d.setAttribute('data-palette',p)}catch(e){}`;
@@ -16,6 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: AppConfig.title,
   description: AppConfig.description,
   manifest: '/manifest.webmanifest',
@@ -36,6 +38,7 @@ export const metadata: Metadata = {
     description: AppConfig.description,
     locale: AppConfig.locale,
     siteName: AppConfig.site_name,
+    images: ['/icon-512.png'],
   },
 };
 

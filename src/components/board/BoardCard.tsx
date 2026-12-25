@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { usePublicStats } from '@/hooks/usePublicStats';
 import { useSpendingBoard } from '@/hooks/useSpendingBoard';
 import { AppConfig } from '@/utils/AppConfig';
+import { readTaxDraft } from '@/utils/taxDraft';
 
 import { AddTransactionModal } from './AddTransactionModal';
 import { ApiTokensModal } from './ApiTokensModal';
@@ -30,7 +31,7 @@ const HAS_LOGGED_IN_KEY = 'msb_has_logged_in';
 
 export const BoardCard = () => {
   const board = useSpendingBoard();
-  const { themeTokens } = board;
+  const { themeTokens, goToTab, setAuthMode } = board;
   const [showAuthForm, setShowAuthForm] = useState(false);
   const publicStats = usePublicStats(
     board.clientRef,
@@ -50,6 +51,25 @@ export const BoardCard = () => {
       // storage unavailable — fall back to always showing the landing page
     }
   }, [board.showApp]);
+
+  // Someone coming from the public tax calculator (/tax) skips the landing
+  // page, and finds their numbers on the Tax tab once signed in.
+  useEffect(() => {
+    if (board.showApp) {
+      if (readTaxDraft()) goToTab('tax');
+      return;
+    }
+    if (new URLSearchParams(window.location.search).get('from') !== 'tax')
+      return;
+    let returning = false;
+    try {
+      returning = !!localStorage.getItem(HAS_LOGGED_IN_KEY);
+    } catch {
+      // storage unavailable: treat as a new visitor
+    }
+    setAuthMode(returning ? 'signin' : 'signup');
+    setShowAuthForm(true);
+  }, [board.showApp, goToTab, setAuthMode]);
 
   // Signing out sends the user back to the landing page, so forget that they
   // have logged in before. Cleared before signing out so the effect above

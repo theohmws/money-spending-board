@@ -1,7 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-// FIXME: Change to the production URL
-const SITE_URL = 'https://example.com';
+import { SITE_URL } from '@/utils/siteUrl';
 
 export const dynamic = 'force-static';
 

@@ -27,7 +27,7 @@ A personal budgeting app built with Next.js 16 (App Router), TypeScript, and Tai
 - Jest + React Testing Library, Storybook 10, Cypress (e2e)
 - ESLint (Airbnb + Next.js config) + Prettier, Husky + lint-staged, Commitlint + Commitizen, semantic-release
 
-This project was originally scaffolded from the [Next.js Boilerplate](https://github.com/ixartz/Next-js-Boilerplate) template. The `about` and `blog` routes are unmodified boilerplate placeholders kept around from that scaffold — the actual product is the board on the home page.
+This project was originally scaffolded from the [Next.js Boilerplate](https://github.com/ixartz/Next-js-Boilerplate) template.
 
 ### Requirements
 
@@ -61,7 +61,7 @@ Open http://localhost:3000.
 .
 ├── app                      # Next.js App Router routes
 │   ├── page.tsx              # The board — the actual product
-│   ├── about, blog            # Unmodified boilerplate placeholders
+│   ├── tax                    # Public tax calculator, no account needed
 │   ├── layout.tsx, sitemap.ts, robots.ts
 ├── src
 │   ├── hooks/useSpendingBoard.ts   # Orchestrator composing the domain-sliced hooks below
@@ -71,7 +71,7 @@ Open http://localhost:3000.
 │   ├── hooks/useI18n.ts, useTheme.ts   # Language + theme state
 │   ├── components/board/          # Board UI: BoardCard, AuthScreen, BoardHeader, BoardTabs,
 │   │                               #   BudgetSplit, TransactionList, TrendChart, CompareChart, modals
-│   ├── templates/Main.tsx         # Site chrome (header/nav/footer) for about/blog
+│   ├── templates/Main.tsx         # Boilerplate site chrome, only used by its Storybook story
 │   ├── utils/BoardConfig.ts       # Category groups, icons, colors, Thai/English i18n dictionary
 │   ├── utils/boardHelpers.ts      # Pure helpers (fmtMoney, themeTokens, monthKey, ...)
 │   └── utils/AppConfig.ts         # Site metadata

@@ -1,4 +1,5 @@
 import { Check, ChevronDown, FileUp, Info } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
@@ -18,7 +19,12 @@ import type { useTaxPlanner } from '@/hooks/useTaxPlanner';
 import { cn } from '@/utils/cn';
 import { COMMON_DEDUCTIONS } from '@/utils/taxI18n';
 
-type Props = ReturnType<typeof useTaxPlanner> & { isOnline: boolean };
+type Props = ReturnType<typeof useTaxPlanner> & {
+  isOnline: boolean;
+  // Set on the public calculator: shown in place of the save bar, and
+  // everything that needs an account (app income, PDF import) is hidden.
+  guestAction?: ReactNode;
+};
 
 const Row = ({
   label,
@@ -66,7 +72,9 @@ export const TaxPanel = ({
   saveTax,
   saveState,
   isOnline,
+  guestAction,
 }: Props) => {
+  const isGuest = guestAction !== undefined;
   const fileRef = useRef<HTMLInputElement>(null);
   const [showAll, setShowAll] = useState(false);
   // A field stays visible once focused, so clearing it does not remove it
@@ -157,28 +165,34 @@ export const TaxPanel = ({
         </CardContent>
       </Card>
 
-      <Button
-        variant="outline"
-        onClick={() => fileRef.current?.click()}
-        disabled={importState === 'reading'}
-      >
-        <FileUp />
-        {importState === 'reading' ? tt.importReading : tt.importButton}
-      </Button>
+      {!isGuest && (
+        <Button
+          variant="outline"
+          onClick={() => fileRef.current?.click()}
+          disabled={importState === 'reading'}
+        >
+          <FileUp />
+          {importState === 'reading' ? tt.importReading : tt.importButton}
+        </Button>
+      )}
       {/* Income + withholding */}
       <Card>
         <CardHeader>
           <CardTitle>{tt.incomeTitle}</CardTitle>
-          <CardDescription>
-            {tt.incomeFromBoard}: {autoIncomeLabel}
-          </CardDescription>
+          {!isGuest && (
+            <CardDescription>
+              {tt.incomeFromBoard}: {autoIncomeLabel}
+            </CardDescription>
+          )}
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="tax-income-override">{tt.incomeOverride}</Label>
+            <Label htmlFor="tax-income-override">
+              {isGuest ? tt.incomeGuest : tt.incomeOverride}
+            </Label>
             <MoneyInput
               id="tax-income-override"
-              placeholder={tt.incomeOverrideHint}
+              placeholder={isGuest ? '0' : tt.incomeOverrideHint}
               value={incomeOverride}
               onValueChange={onIncomeOverrideChange}
             />
@@ -283,7 +297,7 @@ export const TaxPanel = ({
 
       {(isDirty || !isEmpty) && (
         <div className="flex items-center justify-between gap-3">
-          {isDirty ? (
+          {isDirty && !isGuest ? (
             <Button variant="ghost" size="sm" onClick={discardChanges}>
               {tt.discardChanges}
             </Button>
@@ -297,7 +311,7 @@ export const TaxPanel = ({
               onClick={clearYear}
               className="text-destructive"
             >
-              {tt.clearYear}
+              {isGuest ? tt.clearGuest : tt.clearYear}
             </Button>
           )}
         </div>
@@ -305,7 +319,8 @@ export const TaxPanel = ({
 
       {/* Follows the form while there is something to save, with the tax
           updating as the numbers change. */}
-      {(isDirty || saveState === 'saved') && (
+      {guestAction}
+      {!isGuest && (isDirty || saveState === 'saved') && (
         <div className="sticky bottom-20 z-[5] -mx-1 rounded-xl border bg-background p-3 shadow-lg">
           {saveState === 'error' && (
             <p role="alert" className="mb-2 text-sm text-destructive">

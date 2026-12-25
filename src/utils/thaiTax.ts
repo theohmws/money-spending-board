@@ -134,6 +134,10 @@ export const TAX_RULES: Record<number, TaxRules> = {
   },
 };
 
+export const LATEST_RULES_YEAR = Math.max(
+  ...Object.keys(TAX_RULES).map(Number)
+);
+
 // Whether an item can be claimed at all in a given year.
 export const isDeductionAvailable = (id: DeductionId, rules: TaxRules) =>
   ['parents', 'children', 'spouse', 'donation'].includes(id) ||
