@@ -1,3 +1,11 @@
+# [1.22.0](https://github.com/theohmws/money-spending-board/compare/v1.21.0...v1.22.0) (2026-12-25)
+
+
+### Features
+
+* **claude:** let Claude work with every part of the board ([24522db](https://github.com/theohmws/money-spending-board/commit/24522db591420b0fe1aef39e4645d0442c47ed97))
+* let Claude read and record transactions through a connector ([8498284](https://github.com/theohmws/money-spending-board/commit/849828418a00ac8e6b3c2a2c831c32fd8be7d1da))
+
 # [1.21.0](https://github.com/theohmws/money-spending-board/compare/v1.20.0...v1.21.0) (2026-12-25)
 
 
