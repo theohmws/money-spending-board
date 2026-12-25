@@ -1,3 +1,10 @@
+# [1.20.0](https://github.com/theohmws/money-spending-board/compare/v1.19.0...v1.20.0) (2026-12-25)
+
+
+### Features
+
+* let family view the money map in the app ([ea99dcd](https://github.com/theohmws/money-spending-board/commit/ea99dcd0cb1bbe3dc98310827ccc12ca56515961))
+
 # [1.19.0](https://github.com/theohmws/money-spending-board/compare/v1.18.2...v1.19.0) (2026-12-24)
 
 
