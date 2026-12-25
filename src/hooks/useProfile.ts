@@ -64,7 +64,15 @@ export const useProfile = (
   );
   const selectAvatarColor = useCallback(
     (color: string) =>
-      setProfileForm((prev) => ({ ...prev, avatarColor: color })),
+      setProfileForm((prev) => ({
+        ...prev,
+        avatarColor: color,
+        avatarSource: 'color',
+      })),
+    []
+  );
+  const selectAvatarPhoto = useCallback(
+    () => setProfileForm((prev) => ({ ...prev, avatarSource: 'photo' })),
     []
   );
   const saveProfile = useCallback(async () => {
@@ -105,6 +113,7 @@ export const useProfile = (
     onProfileNameChange,
     onProfileIncomeChange,
     avatarSwatches,
+    selectAvatarPhoto,
     saveProfile,
     profileSaveError,
     load,

@@ -25,6 +25,8 @@ export type RatioMap = Record<CategoryId, number>;
 export type Profile = {
   name: string;
   avatarColor: string;
+  // Unset means the account's own photo (Google), when it has one.
+  avatarSource?: 'photo' | 'color';
   monthlyIncome: string;
 };
 
@@ -259,6 +261,8 @@ export type I18nDict = {
   incomePlaceholder: string;
   notSet: string;
   avatarColor: string;
+  profilePicture: string;
+  googlePhoto: string;
   moneyGroup: string;
   dataGroup: string;
   displayGroup: string;
@@ -538,6 +542,8 @@ export const I18N: Record<Lang, I18nDict> = {
     incomePlaceholder: 'เช่น 30,000',
     notSet: 'ยังไม่ได้ใส่',
     avatarColor: 'สีรูปโปรไฟล์',
+    profilePicture: 'รูปโปรไฟล์',
+    googlePhoto: 'รูปจาก Google',
     moneyGroup: 'เงินของฉัน',
     dataGroup: 'ข้อมูลและการเชื่อมต่อ',
     displayGroup: 'การแสดงผล',
@@ -832,6 +838,8 @@ export const I18N: Record<Lang, I18nDict> = {
     incomePlaceholder: 'e.g. 30,000',
     notSet: 'Not set',
     avatarColor: 'Avatar color',
+    profilePicture: 'Profile picture',
+    googlePhoto: 'Google photo',
     moneyGroup: 'My money',
     dataGroup: 'Data and connections',
     displayGroup: 'Display',

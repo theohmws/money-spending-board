@@ -1,13 +1,30 @@
 'use client';
 
-import type { Provider, SupabaseClient } from '@supabase/supabase-js';
+import type { Provider, Session, SupabaseClient } from '@supabase/supabase-js';
 import { createClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { I18nDict } from '@/utils/BoardConfig';
 
 export type BoardSession = {
-  user: { email: string; id?: string };
+  user: { email: string; id?: string; photoUrl?: string };
+};
+
+// Google serves the photo at 96px by default, too soft for a phone screen.
+const toBoardSession = (authSession: Session | null): BoardSession | null => {
+  if (!authSession) return null;
+  const { email, id, user_metadata: metadata } = authSession.user;
+  const photo = metadata?.avatar_url ?? metadata?.picture;
+  return {
+    user: {
+      email: email ?? '',
+      id,
+      photoUrl:
+        typeof photo === 'string' && photo.startsWith('https://')
+          ? photo.replace(/=s\d+-c$/, '=s192-c')
+          : undefined,
+    },
+  };
 };
 
 export type BoardSupabaseClient = SupabaseClient<
@@ -65,14 +82,7 @@ export const useAuthSession = (
     clientRef.current = client;
 
     client.auth.getSession().then(({ data }) => {
-      const nextSession = data.session
-        ? {
-            user: {
-              email: data.session.user.email ?? '',
-              id: data.session.user.id,
-            },
-          }
-        : null;
+      const nextSession = toBoardSession(data.session);
       setSession(nextSession);
       setBooting(false);
       if (nextSession) {
@@ -85,14 +95,7 @@ export const useAuthSession = (
     });
 
     client.auth.onAuthStateChange((_event, nextAuthSession) => {
-      const nextSession = nextAuthSession
-        ? {
-            user: {
-              email: nextAuthSession.user.email ?? '',
-              id: nextAuthSession.user.id,
-            },
-          }
-        : null;
+      const nextSession = toBoardSession(nextAuthSession);
       setSession(nextSession);
       if (nextSession) {
         onSessionResolvedRef.current(
@@ -138,14 +141,7 @@ export const useAuthSession = (
             })
           : await client.auth.signUp({ email: formEmail, password });
       if (error) throw error;
-      const nextSession = data.session
-        ? {
-            user: {
-              email: data.session.user.email ?? '',
-              id: data.session.user.id,
-            },
-          }
-        : null;
+      const nextSession = toBoardSession(data.session);
       setSession(nextSession);
       setAuthLoading(false);
       if (nextSession) {

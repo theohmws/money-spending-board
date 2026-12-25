@@ -253,6 +253,7 @@ export const BoardCard = () => {
                   t={board.t}
                   headerAvatarBg={board.headerAvatarBg}
                   headerAvatarInitial={board.headerAvatarInitial}
+                  headerAvatarPhoto={board.headerAvatarPhoto}
                   profileName={board.profileName}
                   userEmail={board.userEmail}
                   monthlyIncomeLabel={board.monthlyIncomeLabel}
@@ -360,6 +361,8 @@ export const BoardCard = () => {
         onProfileNameChange={board.onProfileNameChange}
         onProfileIncomeChange={board.onProfileIncomeChange}
         avatarSwatches={board.avatarSwatches}
+        accountPhotoUrl={board.accountPhotoUrl}
+        selectAvatarPhoto={board.selectAvatarPhoto}
         saveProfile={board.saveProfile}
         profileSaveError={board.profileSaveError}
       />

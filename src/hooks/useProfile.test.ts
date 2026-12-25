@@ -167,6 +167,18 @@ describe('useProfile', () => {
     ).toHaveLength(1);
   });
 
+  it('should switch between the account photo and a color', () => {
+    const { client } = makeClient();
+    const clientRef = { current: client as any };
+    const { result } = renderHook(() => useProfile(clientRef, 'user-1', t));
+
+    act(() => result.current.avatarSwatches[1]!.onSelect());
+    expect(result.current.profileForm.avatarSource).toBe('color');
+
+    act(() => result.current.selectAvatarPhoto());
+    expect(result.current.profileForm.avatarSource).toBe('photo');
+  });
+
   it('should save the form, upsert to board_settings, and close', async () => {
     const { client, upsert } = makeClient();
     const clientRef = { current: client as any };

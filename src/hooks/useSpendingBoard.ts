@@ -248,6 +248,7 @@ export const useSpendingBoard = () => {
     onProfileNameChange,
     onProfileIncomeChange,
     avatarSwatches,
+    selectAvatarPhoto,
     saveProfile,
     profileSaveError,
   } = profileSlice;
@@ -933,6 +934,9 @@ export const useSpendingBoard = () => {
 
     headerAvatarBg: profile.avatarColor || '#0E8F5F',
     headerAvatarInitial: profileInitial,
+    headerAvatarPhoto:
+      profile.avatarSource === 'color' ? undefined : session?.user.photoUrl,
+    accountPhotoUrl: session?.user.photoUrl,
     showProfile,
     openProfile,
     closeProfile,
@@ -940,6 +944,7 @@ export const useSpendingBoard = () => {
     onProfileNameChange,
     onProfileIncomeChange,
     avatarSwatches,
+    selectAvatarPhoto,
     saveProfile,
     profileSaveError,
     profileName: profile.name.trim(),

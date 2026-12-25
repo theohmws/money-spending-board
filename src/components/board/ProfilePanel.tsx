@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { useSpendingBoard } from '@/hooks/useSpendingBoard';
@@ -24,6 +25,7 @@ type Props = Pick<
   | 't'
   | 'headerAvatarBg'
   | 'headerAvatarInitial'
+  | 'headerAvatarPhoto'
   | 'profileName'
   | 'userEmail'
   | 'monthlyIncomeLabel'
@@ -125,6 +127,7 @@ export const ProfilePanel = ({
   t,
   headerAvatarBg,
   headerAvatarInitial,
+  headerAvatarPhoto,
   profileName,
   userEmail,
   monthlyIncomeLabel,
@@ -149,13 +152,12 @@ export const ProfilePanel = ({
     <h1 className="text-xl font-semibold">{t.profileTitle}</h1>
 
     <div className="flex items-center gap-3">
-      <div
-        aria-hidden="true"
-        className="flex size-14 shrink-0 items-center justify-center rounded-full text-xl font-semibold text-white"
-        style={{ background: headerAvatarBg }}
-      >
-        {headerAvatarInitial}
-      </div>
+      <Avatar
+        color={headerAvatarBg}
+        initial={headerAvatarInitial}
+        photoUrl={headerAvatarPhoto}
+        className="size-14 text-xl"
+      />
       <div className="min-w-0 flex-1">
         <div className="truncate text-base font-semibold">
           {profileName || t.addYourName}
