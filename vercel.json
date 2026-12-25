@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "bash scripts/vercel-ignore-build.sh"
+  "ignoreCommand": "bash scripts/vercel-ignore-build.sh",
+  "routes": [
+    {
+      "src": "/api/mcp(/oauth-protected-resource)?/?",
+      "dest": "https://yjphlaymjjmbinhmdcqj.supabase.co/functions/v1/mcp$1"
+    }
+  ]
 }

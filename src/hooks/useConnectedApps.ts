@@ -7,7 +7,7 @@ import { useCallback, useState } from 'react';
 import type { BoardSupabaseClient } from '@/hooks/useAuthSession';
 import type { Lang } from '@/utils/BoardConfig';
 import { CONNECT_CLAUDE_I18N } from '@/utils/connectClaudeI18n';
-import { mcpEndpointUrl } from '@/utils/oauthConsent';
+import { MCP_URL } from '@/utils/siteUrl';
 
 // The "Connect Claude" dialog: the MCP server's address, and which apps can
 // act for this user (Supabase Auth keeps that list, not a board table).
@@ -58,6 +58,6 @@ export const useConnectedApps = (
     grants,
     disconnect,
     disconnectFailed,
-    endpoint: mcpEndpointUrl(process.env.NEXT_PUBLIC_SUPABASE_URL),
+    endpoint: MCP_URL,
   };
 };

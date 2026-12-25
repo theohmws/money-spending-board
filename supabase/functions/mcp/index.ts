@@ -1,7 +1,9 @@
 // MCP server that lets Claude work with the signed-in user's board,
 // added in Claude as a custom connector:
 //
-//   https://<project-ref>.supabase.co/functions/v1/mcp
+//   https://msb-personal.vercel.app/api/mcp
+//
+// vercel.json forwards that address here (/functions/v1/mcp).
 //
 // Supabase Auth is the OAuth 2.1 server; the user approves on the board's
 // /oauth/consent page. Every query below runs with the user's own token, so
@@ -17,6 +19,7 @@ import {
 } from 'npm:@modelcontextprotocol/server@2.6.0';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
+import { MCP_URL } from '../../../src/utils/siteUrl.ts';
 import { todayIn } from '../shortcut-transaction/payload.ts';
 import { registerMoneyMapTools } from './tools/moneyMap.ts';
 import { registerSettingsTools } from './tools/settings.ts';
@@ -25,7 +28,6 @@ import { registerTransactionTools } from './tools/transactions.ts';
 
 const BOARD_TIMEZONE = Deno.env.get('BOARD_TIMEZONE') ?? 'Asia/Bangkok';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-const RESOURCE = `${SUPABASE_URL}/functions/v1/mcp`;
 const METADATA_PATH = '/oauth-protected-resource';
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -47,7 +49,7 @@ const unauthorized = () =>
     401,
     { error: 'invalid_token', error_description: 'Sign in to continue' },
     {
-      'WWW-Authenticate': `Bearer resource_metadata="${RESOURCE}${METADATA_PATH}", scope="email"`,
+      'WWW-Authenticate': `Bearer resource_metadata="${MCP_URL}${METADATA_PATH}", scope="email"`,
     }
   );
 
@@ -94,7 +96,7 @@ Deno.serve(async (req) => {
     new URL(req.url).pathname.endsWith(METADATA_PATH)
   ) {
     return json(200, {
-      resource: RESOURCE,
+      resource: MCP_URL,
       authorization_servers: [`${SUPABASE_URL}/auth/v1`],
       bearer_methods_supported: ['header'],
       scopes_supported: ['email'],
