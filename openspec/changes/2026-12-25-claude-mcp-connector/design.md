@@ -10,3 +10,4 @@
 8. **Not verified:** whether Supabase Auth lets an OAuth token change the account itself (`PUT /auth/v1/user`). Decision 4 keeps tokens in Claude's hands; turning on "Secure password change" in the dashboard covers the password.
 9. **Rules are shared, not copied.** The tax and money map tools import the board's own `thaiTax.ts`, `moneyMapRules.ts` and `boardDefaults.ts`, so those files must stay import-free.
 10. **A board that is already open doesn't see Claude's changes** until it is reloaded, and saving a tax year there overwrites what Claude saved for it. Language and theme are kept per device, so Claude can't change them.
+11. **The address is on the board's own domain** (`/api/mcp`), at the user's request. The site is a static export with no server of its own, so Vercel forwards that path to the Edge Function. The protected-resource metadata names the public address, since Claude refuses to sign in when it differs from the one the user entered.

@@ -1,6 +1,5 @@
 import {
   keepAuthorization,
-  mcpEndpointUrl,
   returnTarget,
   takeConsentUrl,
 } from './oauthConsent';
@@ -36,13 +35,5 @@ describe('takeConsentUrl', () => {
     keepAuthorization('x&y=1');
 
     expect(takeConsentUrl()).toBeNull();
-  });
-});
-
-describe('mcpEndpointUrl', () => {
-  it('points at the Edge Function', () => {
-    expect(mcpEndpointUrl('https://x.supabase.co/')).toBe(
-      'https://x.supabase.co/functions/v1/mcp'
-    );
   });
 });

@@ -65,8 +65,5 @@ export const returnTarget = (address: string): ReturnTarget => {
   }
 };
 
-export const mcpEndpointUrl = (supabaseUrl: string | undefined) =>
-  supabaseUrl ? `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/mcp` : '';
-
 // A seam for tests: jsdom can't navigate.
 export const goTo = (url: string) => window.location.replace(url);
