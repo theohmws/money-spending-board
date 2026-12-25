@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { usePublicStats } from '@/hooks/usePublicStats';
 import { useSpendingBoard } from '@/hooks/useSpendingBoard';
 import { AppConfig } from '@/utils/AppConfig';
+import { goTo, takeConsentUrl } from '@/utils/oauthConsent';
 import { readTaxDraft } from '@/utils/taxDraft';
 
 import { AddTransactionModal } from './AddTransactionModal';
@@ -16,6 +17,7 @@ import { BoardHeader } from './BoardHeader';
 import { BottomNav } from './BottomNav';
 import { BudgetSplit } from './BudgetSplit';
 import { CategorySettingsModal } from './CategorySettingsModal';
+import { ConnectClaudeModal } from './ConnectClaudeModal';
 import { ImportPreviewModal } from './ImportPreviewModal';
 import { ImportSettingsModal } from './ImportSettingsModal';
 import { LandingPage } from './LandingPage';
@@ -53,6 +55,13 @@ export const BoardCard = () => {
     } catch {
       // storage unavailable — fall back to always showing the landing page
     }
+  }, [board.showApp]);
+
+  // Signing in with Google always lands here; someone who was approving Claude
+  // goes back to finish that.
+  useEffect(() => {
+    const consentUrl = board.showApp ? takeConsentUrl() : null;
+    if (consentUrl) goTo(consentUrl);
   }, [board.showApp]);
 
   // Someone coming from the public tax calculator (/tax) skips the landing
@@ -263,6 +272,7 @@ export const BoardCard = () => {
                   openCategorySettings={board.openCategorySettings}
                   openImportSettings={board.openImportSettings}
                   openApiTokens={board.openApiTokens}
+                  connectedApps={board.connectedApps}
                   canExportCsv={board.canExportCsv}
                   exportCsv={board.exportCsv}
                   lang={board.lang}
@@ -400,6 +410,12 @@ export const BoardCard = () => {
         selectBadgeColor={board.selectBadgeColor}
         saveBadgeColors={board.saveBadgeColors}
         badgeColorsError={board.badgeColorsError}
+      />
+      <ConnectClaudeModal
+        {...board.connectedApps}
+        locale={board.locale}
+        closeLabel={board.t.closeLabel}
+        isOnline={board.isOnline}
       />
       <ApiTokensModal
         t={board.t}

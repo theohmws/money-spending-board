@@ -59,7 +59,8 @@
     "./out/**/*",
     "./node_modules/**/*",
     "cypress/**/*.ts",
-    "supabase/functions/*/index.ts"
+    "supabase/functions/*/index.ts",
+    "supabase/functions/mcp/tools"
   ],
   "include": [
     "next-env.d.ts",
