@@ -1,4 +1,5 @@
 import { Check, ChevronLeft, Plus } from 'lucide-react';
+import { useEffect } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -7,13 +8,18 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { useMoneyMap } from '@/hooks/useMoneyMap';
+import type { useMoneyMapSharing } from '@/hooks/useMoneyMapSharing';
 import { cn } from '@/utils/cn';
 
 import { MoneyMapItemModal } from './MoneyMapItemModal';
 import { MoneyMapLetter } from './MoneyMapLetter';
+import { MoneyMapShareCard } from './MoneyMapShareCard';
+import { MoneyMapSharedView, MoneyMapSharedWithMe } from './MoneyMapSharedView';
 
 type MoneyMap = ReturnType<typeof useMoneyMap>;
 type Props = MoneyMap & {
+  sharing: ReturnType<typeof useMoneyMapSharing>;
+  ownerName: string;
   isOnline: boolean;
   offlineMessage: string;
   backLabel: string;
@@ -146,12 +152,22 @@ export const MoneyMapPanel = (props: Props) => {
     openAdd,
     letter,
     letterText,
+    sharing,
+    ownerName,
     isOnline,
     backLabel,
     onBack,
   } = props;
   // A reload in the background keeps showing what's already here.
   const hasData = summary.count > 0 || loadStatus === 'ready';
+
+  // Someone may have accepted, left or been removed since the app opened.
+  const { refresh } = sharing;
+  useEffect(() => refresh(), [refresh]);
+
+  if (sharing.openMap) {
+    return <MoneyMapSharedView mt={mt} sharing={sharing} isOnline={isOnline} />;
+  }
 
   return (
     <section className="flex flex-col gap-4">
@@ -169,6 +185,8 @@ export const MoneyMapPanel = (props: Props) => {
           {mt.intro}
         </p>
       </div>
+
+      <MoneyMapSharedWithMe mt={mt} sharing={sharing} isOnline={isOnline} />
 
       {loadStatus === 'error' && (
         <Alert variant="destructive">
@@ -238,7 +256,20 @@ export const MoneyMapPanel = (props: Props) => {
       )}
 
       {hasData && view === 'letter' && (
-        <MoneyMapLetter mt={mt} letter={letter} letterText={letterText} />
+        <>
+          <MoneyMapShareCard
+            mt={mt}
+            sharing={sharing}
+            ownerName={ownerName}
+            isOnline={isOnline}
+          />
+          <MoneyMapLetter
+            mt={mt}
+            letter={letter}
+            letterText={letterText}
+            privacyNote={mt.letterPrivacy}
+          />
+        </>
       )}
 
       {hasData && view === 'list' && (

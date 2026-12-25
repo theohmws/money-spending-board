@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -33,9 +33,12 @@ export const BoardCard = () => {
   const board = useSpendingBoard();
   const { themeTokens, goToTab, setAuthMode } = board;
   const [showAuthForm, setShowAuthForm] = useState(false);
+  const { hasInvite } = board.moneyMapSharing;
+  // Someone invited to a money map has to sign in, so skip the landing page.
+  const showAuth = showAuthForm || hasInvite;
   const publicStats = usePublicStats(
     board.clientRef,
-    board.showLogin && !showAuthForm
+    board.showLogin && !showAuth
   );
 
   // The landing page is for visitors who have never signed in on this
@@ -53,10 +56,16 @@ export const BoardCard = () => {
   }, [board.showApp]);
 
   // Someone coming from the public tax calculator (/tax) skips the landing
-  // page, and finds their numbers on the Tax tab once signed in.
+  // page, and finds their numbers on the Tax tab once signed in. A family
+  // invite opens the money map instead; a ref, so that answering the invite
+  // later doesn't switch tabs.
+  const hasInviteRef = useRef(hasInvite);
+  useEffect(() => {
+    hasInviteRef.current = hasInvite;
+  }, [hasInvite]);
   useEffect(() => {
     if (board.showApp) {
-      if (readTaxDraft()) goToTab('tax');
+      if (!hasInviteRef.current && readTaxDraft()) goToTab('tax');
       return;
     }
     if (new URLSearchParams(window.location.search).get('from') !== 'tax')
@@ -109,7 +118,7 @@ export const BoardCard = () => {
           </div>
         )}
 
-        {board.showLogin && !showAuthForm && (
+        {board.showLogin && !showAuth && (
           <LandingPage
             t={board.t}
             lang={board.lang}
@@ -127,9 +136,10 @@ export const BoardCard = () => {
           />
         )}
 
-        {board.showLogin && showAuthForm && (
+        {board.showLogin && showAuth && (
           <AuthScreen
             t={board.t}
+            notice={hasInvite ? board.moneyMap.mt.inviteSignIn : null}
             lang={board.lang}
             toggleLang={board.toggleLang}
             authMode={board.authMode}
@@ -229,6 +239,8 @@ export const BoardCard = () => {
               {board.activeTab === 'map' && (
                 <MoneyMapPanel
                   {...board.moneyMap}
+                  sharing={board.moneyMapSharing}
+                  ownerName={board.ownerName}
                   isOnline={board.isOnline}
                   offlineMessage={board.t.offlineBanner}
                   backLabel={board.t.profileTitle}
