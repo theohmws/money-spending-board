@@ -21,7 +21,9 @@ export const CountUp = ({ value, suffix = '', durationMs = 1400 }: Props) => {
     let frame = 0;
     const start = performance.now();
     const tick = (now: number) => {
-      const progress = Math.min((now - start) / durationMs, 1);
+      // `now` is when the frame began, which can be just before `start`.
+      const elapsed = Math.max(now - start, 0);
+      const progress = Math.min(elapsed / durationMs, 1);
       setShown(Math.round(value * easeOutCubic(progress)));
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
