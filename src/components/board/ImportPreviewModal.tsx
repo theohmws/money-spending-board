@@ -166,7 +166,7 @@ export const ImportPreviewModal = ({
                     <summary className="cursor-pointer text-xs font-medium">
                       {t.importParseErrorDetailLabel}
                     </summary>
-                    <pre className="mt-1.5 max-h-40 overflow-auto whitespace-pre-wrap break-all text-xs leading-snug">
+                    <pre className="mt-1.5 max-h-40 overflow-auto overscroll-contain whitespace-pre-wrap break-all text-xs leading-snug">
                       {importParseErrorDetail}
                     </pre>
                   </details>
@@ -202,7 +202,7 @@ export const ImportPreviewModal = ({
                           onChange={(e) =>
                             editRowDescription(row.key, e.target.value)
                           }
-                          className="w-full rounded bg-transparent text-sm font-medium outline-none focus-visible:ring focus-visible:ring-ring/50"
+                          className="w-full rounded bg-transparent text-base font-medium outline-none focus-visible:ring focus-visible:ring-ring/50"
                         />
                         <div className="mt-0.5 text-xs text-muted-foreground">
                           {row.date}
