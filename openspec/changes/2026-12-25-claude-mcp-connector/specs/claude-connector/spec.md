@@ -4,7 +4,7 @@
 
 ### Requirement: Work with transactions from Claude
 
-The system SHALL let Claude list, summarise, add and edit the transactions of the user who approved it, and no one else's.
+The system SHALL let Claude list, summarise, add, edit and delete the transactions of the user who approved it, and no one else's.
 
 #### Scenario: Category left out
 
@@ -16,13 +16,27 @@ The system SHALL let Claude list, summarise, add and edit the transactions of th
 - **WHEN** Claude asks for a month's summary
 - **THEN** totals and budgets match the board, with transfers in neither income nor spending
 
+### Requirement: Work with tax, money map and settings from Claude
+
+The system SHALL let Claude read and change the user's tax figures, money map items, settings and category rules, with the same rules as the board.
+
+#### Scenario: Part of a tax year
+
+- **WHEN** Claude saves one deduction for a tax year
+- **THEN** the other figures of that year, and other years, stay as they were
+
+#### Scenario: Sensitive text
+
+- **WHEN** Claude adds a money map item holding a full account number, a password or a recovery phrase
+- **THEN** it is refused
+
 ### Requirement: Limit connected apps
 
-The system SHALL stop a connected app from deleting transactions, changing settings, or reading tax figures, API tokens and the money map, also when it calls the Data API directly.
+The system SHALL stop a connected app from using API tokens or money map sharing, also when it calls the Data API directly.
 
 #### Scenario: Direct call
 
-- **WHEN** a token issued to a connected app reads `money_map_items`
+- **WHEN** a token issued to a connected app reads `api_tokens` or `money_map_viewers`
 - **THEN** no rows are returned
 
 ### Requirement: Approve and disconnect

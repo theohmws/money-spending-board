@@ -43,9 +43,9 @@ export type ConnectClaudeDict = {
 export const CONNECT_CLAUDE_I18N: Record<Lang, ConnectClaudeDict> = {
   th: {
     entryLabel: 'เชื่อมต่อกับ Claude',
-    entryDesc: 'ถามยอดหรือจดรายการผ่านแชต Claude',
+    entryDesc: 'ดูและจัดการข้อมูลในแอปนี้ผ่านแชต Claude',
     title: 'เชื่อมต่อกับ Claude',
-    intro: 'ให้ Claude ดูและจดรายการในบัญชีของคุณ ตามที่คุณสั่งในแชต',
+    intro: 'ให้ Claude ดูและจัดการข้อมูลในบัญชีของคุณ ตามที่คุณสั่งในแชต',
     addressLabel: 'ที่อยู่สำหรับเชื่อมต่อ',
     copy: 'คัดลอก',
     copied: 'คัดลอกแล้ว',
@@ -61,7 +61,7 @@ export const CONNECT_CLAUDE_I18N: Record<Lang, ConnectClaudeDict> = {
     examples: [
       '“เดือนนี้ใช้ไปเท่าไหร่ เกินงบไหม”',
       '“จดค่ากาแฟ 60 บาท”',
-      '“3 เดือนที่ผ่านมาจ่ายค่า Grab กี่บาท”',
+      '“ปีนี้ซื้อ RMF เพิ่มได้อีกเท่าไหร่”',
     ],
     connectedTitle: 'แอปที่เชื่อมต่ออยู่',
     connectedSince: (date) => `เชื่อมต่อเมื่อ ${date}`,
@@ -69,9 +69,14 @@ export const CONNECT_CLAUDE_I18N: Record<Lang, ConnectClaudeDict> = {
     disconnectAria: (name) => `ยกเลิกการเชื่อมต่อ ${name}`,
     disconnectError: 'ยกเลิกไม่สำเร็จ ลองอีกครั้ง',
     canTitle: 'ทำได้',
-    can: ['ดูรายการรับจ่าย ยอดรวม และงบของคุณ', 'เพิ่มและแก้ไขรายการ'],
+    can: [
+      'ดู เพิ่ม แก้ไข และลบรายการรับจ่าย',
+      'ดูและแก้ไขข้อมูลภาษี',
+      'ดู เพิ่ม แก้ไข และลบแผนที่เงิน',
+      'ดูและเปลี่ยนการตั้งค่า เช่น งบและรายได้',
+    ],
     cannotTitle: 'ทำไม่ได้',
-    cannot: ['ลบรายการ', 'ดูหน้าภาษีหรือแผนที่เงิน', 'เปลี่ยนการตั้งค่าของคุณ'],
+    cannot: ['สร้างโทเคน API', 'แชร์แผนที่เงินให้คนอื่น'],
     consentTitle: 'ให้ Claude เข้าถึงบัญชีนี้ไหม',
     consentIntro: 'คุณยกเลิกได้ทุกเมื่อที่หน้าโปรไฟล์',
     consentDevice:
@@ -92,10 +97,10 @@ export const CONNECT_CLAUDE_I18N: Record<Lang, ConnectClaudeDict> = {
   },
   en: {
     entryLabel: 'Connect Claude',
-    entryDesc: 'Ask about your spending or add entries by chat',
+    entryDesc: 'See and manage your data here by chat',
     title: 'Connect Claude',
     intro:
-      'Let Claude read and record transactions in your account, when you ask it to in a chat.',
+      'Let Claude see and manage the data in your account, when you ask it to in a chat.',
     addressLabel: 'Connection address',
     copy: 'Copy',
     copied: 'Copied',
@@ -111,7 +116,7 @@ export const CONNECT_CLAUDE_I18N: Record<Lang, ConnectClaudeDict> = {
     examples: [
       '“How much have I spent this month? Am I over budget?”',
       '“Record 60 baht for coffee”',
-      '“What did I spend on Grab in the last 3 months?”',
+      '“How much more RMF can I buy this year?”',
     ],
     connectedTitle: 'Connected apps',
     connectedSince: (date) => `Connected ${date}`,
@@ -120,15 +125,13 @@ export const CONNECT_CLAUDE_I18N: Record<Lang, ConnectClaudeDict> = {
     disconnectError: 'Couldn’t disconnect. Try again.',
     canTitle: 'It can',
     can: [
-      'See your transactions, totals and budget',
-      'Add and edit transactions',
+      'See, add, edit and delete transactions',
+      'See and edit your tax figures',
+      'See, add, edit and delete money map items',
+      'See and change settings, such as budget and income',
     ],
     cannotTitle: 'It can’t',
-    cannot: [
-      'Delete transactions',
-      'See your tax page or money map',
-      'Change your settings',
-    ],
+    cannot: ['Create API tokens', 'Share your money map with others'],
     consentTitle: 'Let Claude use this account?',
     consentIntro: 'You can disconnect it at any time on your Profile page.',
     consentDevice:

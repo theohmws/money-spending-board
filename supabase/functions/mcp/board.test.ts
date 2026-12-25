@@ -52,7 +52,7 @@ describe('parseBudget', () => {
     expect(
       parseBudget({
         ratios: { needs: 60, savings: 40, wants: 0 },
-        monthly_income: '45000',
+        profile: { name: 'A', monthlyIncome: '45000' },
       })
     ).toEqual({
       ratios: { needs: 60, savings: 40, wants: 0 },
@@ -101,7 +101,10 @@ describe('summarizeMonth', () => {
   });
 
   it('prefers the monthly income setting', () => {
-    const budget = parseBudget({ ratios: null, monthly_income: 10000 });
+    const budget = parseBudget({
+      ratios: null,
+      profile: { monthlyIncome: 10000 },
+    });
 
     expect(summarizeMonth('2026-12', rows, budget).categories[0]!.budget).toBe(
       5000

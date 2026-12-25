@@ -13,13 +13,13 @@ import type {
 import {
   buildLetter,
   fmtApproxBaht,
-  hasBeneficiary,
   itemGaps,
   letterToText,
   looksSensitive,
   mapScore,
   MONEY_MAP_CATEGORIES,
   netValue,
+  tidyFields,
 } from '@/utils/moneyMap';
 import { MONEY_MAP_I18N } from '@/utils/moneyMapI18n';
 
@@ -42,21 +42,8 @@ const emptyForm = (category: MoneyMapCategory): MoneyMapForm => ({
   family_told: false,
 });
 
-// Fields the form hides for a category are stored empty, so switching
-// category can't leave a value behind that the user no longer sees.
-const toFields = (form: MoneyMapForm): MoneyMapFields => {
-  const isContact = form.category === 'contact';
-  return {
-    category: form.category,
-    name: form.name.trim(),
-    detail: form.detail.trim(),
-    value: isContact ? 0 : Number(form.value) || 0,
-    beneficiary: hasBeneficiary(form.category) ? form.beneficiary.trim() : '',
-    docs_location: isContact ? '' : form.docs_location.trim(),
-    todo: form.todo.trim(),
-    family_told: isContact ? false : form.family_told,
-  };
-};
+const toFields = (form: MoneyMapForm): MoneyMapFields =>
+  tidyFields({ ...form, value: Number(form.value) || 0 });
 
 export const useMoneyMap = (
   clientRef: RefObject<BoardSupabaseClient | null>,

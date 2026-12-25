@@ -2,13 +2,15 @@
 -- reach. See openspec/changes/2026-12-25-claude-mcp-connector.
 --
 -- An app the user connects gets an OAuth access token that acts as that user
--- everywhere, so the owner-only policies alone would let it read and change
--- everything. Those tokens carry a `client_id` claim and the board's own
--- sessions don't. Restrictive policies are ANDed with the existing ones, so
--- the board itself is unaffected.
+-- everywhere. The user wants Claude to work with every part of the board, so
+-- the owner-only policies are enough for transactions, settings, tax figures,
+-- import rules and the money map. What stays closed is what would outlive
+-- disconnecting the app or reach other people: API tokens and money map
+-- sharing.
 --
--- What is left for a connected app: read, add and edit transactions, and read
--- the import rules.
+-- Those tokens carry a `client_id` claim and the board's own sessions don't.
+-- Restrictive policies are ANDed with the existing ones, so the board itself
+-- is unaffected.
 
 create or replace function spending_board.is_connected_app()
 returns boolean
@@ -22,67 +24,18 @@ $$;
 revoke all on function spending_board.is_connected_app() from public, anon;
 grant execute on function spending_board.is_connected_app() to authenticated;
 
-create policy "Connected apps cannot delete transactions"
-  on spending_board.transactions as restrictive for delete
-  to authenticated
-  using (not (select spending_board.is_connected_app()));
-
-create policy "Connected apps cannot add import rules"
-  on spending_board.import_category_rules as restrictive for insert
-  to authenticated
-  with check (not (select spending_board.is_connected_app()));
-
-create policy "Connected apps cannot change import rules"
-  on spending_board.import_category_rules as restrictive for update
-  to authenticated
-  using (not (select spending_board.is_connected_app()));
-
-create policy "Connected apps cannot delete import rules"
-  on spending_board.import_category_rules as restrictive for delete
-  to authenticated
-  using (not (select spending_board.is_connected_app()));
-
--- Holds tax figures and the user's own names, so it is closed completely;
--- connected_app_budget() below hands out the two values that are needed.
-create policy "Connected apps cannot use board settings"
-  on spending_board.board_settings as restrictive for all
-  to authenticated
-  using (not (select spending_board.is_connected_app()));
-
 -- An app that could add a token here would keep access after being removed.
 create policy "Connected apps cannot use api tokens"
   on spending_board.api_tokens as restrictive for all
   to authenticated
   using (not (select spending_board.is_connected_app()));
 
-create policy "Connected apps cannot use the money map"
-  on spending_board.money_map_items as restrictive for all
-  to authenticated
-  using (not (select spending_board.is_connected_app()));
-
+-- Family sharing: an app must not be able to let someone else in, or read a
+-- map that another person shared with this user.
 create policy "Connected apps cannot use money map sharing"
   on spending_board.money_map_viewers as restrictive for all
   to authenticated
   using (not (select spending_board.is_connected_app()));
-
--- The user's budget split and monthly income, and nothing else from
--- board_settings. SECURITY DEFINER because that table is closed above.
-create or replace function spending_board.connected_app_budget()
-returns table (ratios jsonb, monthly_income text)
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select s.ratios, s.profile ->> 'monthlyIncome'
-  from spending_board.board_settings s
-  where s.user_id = (select auth.uid());
-$$;
-
-revoke all on function spending_board.connected_app_budget()
-  from public, anon;
-grant execute on function spending_board.connected_app_budget()
-  to authenticated;
 
 -- These two bypass RLS, so the policies above don't cover them. Same bodies
 -- as in 20261225090000_money_map_viewers.sql plus the connected-app check.

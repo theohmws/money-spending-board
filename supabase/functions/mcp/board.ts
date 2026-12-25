@@ -42,17 +42,19 @@ export const monthBounds = (month: string) => ({
   before: `${shiftMonth(month, 1)}-01`,
 });
 
-// What connected_app_budget() returns; every part can be missing for someone
-// who never opened those settings. Same defaults as the board.
+// From a board_settings row; every part can be missing for someone who never
+// opened those settings. Same defaults as the board.
 export const parseBudget = (
-  row: { ratios: unknown; monthly_income: unknown } | null | undefined
+  row: { ratios: unknown; profile: unknown } | null | undefined
 ): Budget => {
   const saved = (row?.ratios ?? {}) as Partial<Record<CategoryId, unknown>>;
   const ratio = (id: CategoryId) => {
     const value = Number(saved[id] ?? NaN);
     return Number.isFinite(value) ? value : DEFAULT_RATIOS[id];
   };
-  const income = Number(row?.monthly_income ?? 0);
+  const income = Number(
+    (row?.profile as { monthlyIncome?: unknown } | null)?.monthlyIncome ?? 0
+  );
   return {
     ratios: {
       needs: ratio('needs'),
