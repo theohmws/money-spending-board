@@ -19,7 +19,7 @@ type Props = Pick<
   | 'oauthProviders'
   | 'signInWithOAuth'
   | 'toggleAuthMode'
->;
+> & { notice: string | null };
 
 const capitalize = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1);
@@ -47,6 +47,7 @@ const GoogleLogo = () => (
 
 export const AuthScreen = ({
   t,
+  notice,
   lang,
   toggleLang,
   authMode,
@@ -72,6 +73,12 @@ export const AuthScreen = ({
           {lang === 'th' ? 'EN' : 'TH'}
         </Button>
       </div>
+
+      {notice && (
+        <Alert role="status" className="mt-6 leading-relaxed">
+          {notice}
+        </Alert>
+      )}
 
       <div className="mt-6">
         <h1 className="text-2xl font-semibold tracking-tight">
