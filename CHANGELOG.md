@@ -1,3 +1,10 @@
+# [1.23.0](https://github.com/theohmws/money-spending-board/compare/v1.22.0...v1.23.0) (2026-12-25)
+
+
+### Features
+
+* **claude:** connect Claude at the board's own address ([a9ff834](https://github.com/theohmws/money-spending-board/commit/a9ff834141d1b4d96e0251e08afa3528aca6ac0b))
+
 # [1.22.0](https://github.com/theohmws/money-spending-board/compare/v1.21.0...v1.22.0) (2026-12-25)
 
 
