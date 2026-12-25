@@ -1,18 +1,20 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { BoardSupabaseClient } from '@/hooks/useAuthSession';
 import type { Lang, Transaction } from '@/utils/BoardConfig';
 import { fmtMoney } from '@/utils/boardHelpers';
 import { extractPdfText } from '@/utils/importParsers/extractPdfText';
 import { parseTaxForm } from '@/utils/importParsers/pnd91';
+import { clearTaxDraft, readTaxDraft, writeTaxDraft } from '@/utils/taxDraft';
 import { DEDUCTION_FIELDS, TAX_I18N } from '@/utils/taxI18n';
 import type { DeductionId } from '@/utils/thaiTax';
 import {
   calculateThaiTax,
   isDeductionAvailable,
+  LATEST_RULES_YEAR,
   roomLeft,
   TAX_RULES,
 } from '@/utils/thaiTax';
@@ -78,7 +80,10 @@ const toData = (form: TaxForm): TaxYearData => {
 
 export const currentTaxYear = () => new Date().getFullYear() + 543;
 
-const LATEST_RULES_YEAR = Math.max(...Object.keys(TAX_RULES).map(Number));
+// The year someone is most likely working out: until the end of April that is
+// still last year's, which is being filed.
+export const filingTaxYear = (now = new Date()) =>
+  now.getFullYear() + 543 - (now.getMonth() < 4 ? 1 : 0);
 
 const pct = (rate: number) =>
   (Math.round(rate * 1000) / 10).toLocaleString('en-US', {
@@ -89,7 +94,9 @@ export const useTaxPlanner = (
   clientRef: RefObject<BoardSupabaseClient | null>,
   userId: string | undefined,
   transactions: Transaction[],
-  lang: Lang
+  lang: Lang,
+  // The public calculator: no account, nothing saved to Supabase.
+  { guest = false }: { guest?: boolean } = {}
 ) => {
   const tt = TAX_I18N[lang];
   const [taxData, setTaxData] = useState<TaxData>({});
@@ -114,12 +121,24 @@ export const useTaxPlanner = (
         const loaded =
           !error && data ? (data as { tax: TaxData | null }).tax : null;
         setTaxData(loaded ?? {});
+        // Numbers from the public calculator wait here, unsaved, until the
+        // user saves or discards them. They never replace a saved year.
+        const draft = error ? null : readTaxDraft();
+        if (draft && !loaded?.[String(draft.year)]) {
+          taxYearRef.current = draft.year;
+          setTaxYearState(draft.year);
+          setForm(toForm(draft.data));
+          setSaveState('idle');
+          return;
+        }
+        if (draft) clearTaxDraft();
         setForm(toForm(loaded?.[String(taxYearRef.current)]));
         setSaveState('idle');
       });
   }, []);
 
   const clear = useCallback(() => {
+    clearTaxDraft();
     setImportState('idle');
     setImportMessages([]);
     setTaxData({});
@@ -131,10 +150,11 @@ export const useTaxPlanner = (
     (year: number) => {
       taxYearRef.current = year;
       setTaxYearState(year);
-      setForm(toForm(taxData[String(year)]));
+      // A guest has one set of numbers, so changing year keeps them.
+      if (!guest) setForm(toForm(taxData[String(year)]));
       setSaveState('idle');
     },
-    [taxData]
+    [guest, taxData]
   );
 
   const rules = TAX_RULES[taxYear] ?? TAX_RULES[LATEST_RULES_YEAR]!;
@@ -274,6 +294,7 @@ export const useTaxPlanner = (
 
   // Empties this year's form; like any edit, it only sticks once saved.
   const clearYear = useCallback(() => {
+    clearTaxDraft();
     setForm(EMPTY_FORM);
     setSaveState('idle');
     setImportState('idle');
@@ -282,6 +303,7 @@ export const useTaxPlanner = (
 
   // Back to what's saved for this year (undoes edits and an import).
   const discardChanges = useCallback(() => {
+    clearTaxDraft();
     setForm(toForm(taxData[String(taxYearRef.current)]));
     setSaveState('idle');
     setImportState('idle');
@@ -299,6 +321,22 @@ export const useTaxPlanner = (
     [data]
   );
 
+  const [guestReady, setGuestReady] = useState(false);
+  useEffect(() => {
+    if (!guest) return;
+    const draft = readTaxDraft();
+    const year = draft?.year ?? filingTaxYear();
+    taxYearRef.current = year;
+    setTaxYearState(year);
+    if (draft) setForm(toForm(draft.data));
+    setGuestReady(true);
+  }, [guest]);
+  useEffect(() => {
+    if (!guestReady) return;
+    if (isEmpty) clearTaxDraft();
+    else writeTaxDraft({ year: taxYear, data });
+  }, [data, guestReady, isEmpty, taxYear]);
+
   const saveTax = useCallback(async () => {
     const client = clientRef.current;
     if (!client || !userId) return;
@@ -311,6 +349,7 @@ export const useTaxPlanner = (
       setSaveState('error');
       return;
     }
+    clearTaxDraft();
     setTaxData(next);
     setSaveState('saved');
   }, [clientRef, data, taxData, taxYear, userId]);

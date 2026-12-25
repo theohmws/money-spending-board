@@ -1,8 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 
 import type { Transaction } from '@/utils/BoardConfig';
+import { readTaxDraft, writeTaxDraft } from '@/utils/taxDraft';
 
-import { useTaxPlanner } from './useTaxPlanner';
+import { filingTaxYear, useTaxPlanner } from './useTaxPlanner';
 
 jest.mock('@/utils/importParsers/extractPdfText', () => ({
   extractPdfText: jest.fn(),
@@ -200,5 +201,89 @@ describe('useTaxPlanner', () => {
     act(() => result.current.discardChanges());
     expect(result.current.isDirty).toBe(false);
     expect(result.current.withheld).toBe('500');
+  });
+});
+
+describe('numbers from the public calculator', () => {
+  const draft = {
+    year: 2569,
+    data: {
+      deductions: { rmf: 20_000 },
+      withheld: 5_000,
+      hasNonEarningSpouse: false,
+      incomeOverride: 600_000,
+    },
+  };
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    jest.useFakeTimers().setSystemTime(new Date('2027-01-15T00:00:00Z'));
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  const renderGuest = () =>
+    renderHook(() =>
+      useTaxPlanner({ current: null }, undefined, [], 'th', { guest: true })
+    );
+
+  it('treats January to April as still filing last year', () => {
+    expect(filingTaxYear(new Date(2027, 3, 30))).toBe(2569);
+    expect(filingTaxYear(new Date(2027, 4, 1))).toBe(2570);
+  });
+
+  it('starts a guest on the year being filed and keeps a draft', () => {
+    const { result, unmount } = renderGuest();
+    expect(result.current.taxYear).toBe(2569);
+    expect(readTaxDraft()).toBeNull();
+
+    act(() => result.current.onIncomeOverrideChange('600000'));
+    act(() => result.current.setTaxYear(2568));
+    expect(result.current.incomeOverride).toBe('600000');
+    expect(readTaxDraft()).toMatchObject({
+      year: 2568,
+      data: { incomeOverride: 600_000 },
+    });
+
+    unmount();
+    expect(renderGuest().result.current.incomeOverride).toBe('600000');
+
+    act(() => result.current.clearYear());
+  });
+
+  it('puts the draft on the tax tab unsaved, then drops it once saved', async () => {
+    writeTaxDraft(draft);
+    const { client, upsert } = makeClient();
+    const { result } = render(client, []);
+    await act(async () => result.current.load(client as any));
+    expect(result.current.taxYear).toBe(2569);
+    expect(result.current.incomeOverride).toBe('600000');
+    expect(result.current.isDirty).toBe(true);
+    expect(upsert).not.toHaveBeenCalled();
+
+    await act(async () => result.current.saveTax());
+    expect(upsert).toHaveBeenCalledWith({
+      user_id: 'user-1',
+      tax: { 2569: draft.data },
+    });
+    expect(readTaxDraft()).toBeNull();
+  });
+
+  it('never replaces a year the user already saved', async () => {
+    writeTaxDraft(draft);
+    const saved = { ...draft.data, incomeOverride: 900_000 };
+    const { client } = makeClient({ 2569: saved });
+    const { result } = render(client, []);
+    await act(async () => result.current.load(client as any));
+    act(() => result.current.setTaxYear(2569));
+    expect(result.current.incomeOverride).toBe('900000');
+    expect(readTaxDraft()).toBeNull();
+  });
+
+  it('forgets the draft on sign-out', () => {
+    writeTaxDraft(draft);
+    const { result } = render(makeClient().client, []);
+    act(() => result.current.clear());
+    expect(readTaxDraft()).toBeNull();
   });
 });

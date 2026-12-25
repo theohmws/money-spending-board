@@ -45,6 +45,7 @@ export type TaxDict = {
   incomeFromBoard: string;
   incomeOverride: string;
   incomeOverrideHint: string;
+  incomeGuest: string;
   expense: string;
   personal: string;
   spouse: string;
@@ -70,6 +71,7 @@ export type TaxDict = {
   saved: string;
   saveError: string;
   clearYear: string;
+  clearGuest: string;
   discardChanges: string;
   importButton: string;
   importReading: string;
@@ -94,6 +96,7 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     incomeFromBoard: 'รวมจากรายการรายรับในแอป',
     incomeOverride: 'ใส่รายได้เอง (ถ้าต้องการ)',
     incomeOverrideHint: 'ปล่อยว่างไว้เพื่อใช้ยอดจากแอป',
+    incomeGuest: 'รายได้รวมทั้งปีก่อนหักอะไร (เงินเดือนและโบนัส)',
     expense: 'หักค่าใช้จ่าย 50% (ไม่เกิน 100,000)',
     personal: 'ลดหย่อนส่วนตัว',
     spouse: 'คู่สมรสไม่มีรายได้',
@@ -120,6 +123,7 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     saved: 'บันทึกแล้ว',
     saveError: 'บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
     clearYear: 'ล้างข้อมูลปีนี้',
+    clearGuest: 'ล้างตัวเลขทั้งหมด',
     discardChanges: 'ยกเลิกการแก้ไข',
     importButton: 'นำเข้าจาก ภ.ง.ด.90/91 (PDF)',
     importReading: 'กำลังอ่านไฟล์…',
@@ -163,6 +167,7 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     incomeFromBoard: 'Total of income transactions in the app',
     incomeOverride: 'Enter income yourself (optional)',
     incomeOverrideHint: 'Leave empty to use the app total',
+    incomeGuest: 'Total for the year before deductions (salary and bonus)',
     expense: 'Expense deduction 50% (max 100,000)',
     personal: 'Personal allowance',
     spouse: 'Spouse with no income',
@@ -189,6 +194,7 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
     saved: 'Saved',
     saveError: 'Could not save. Please try again.',
     clearYear: 'Clear this year',
+    clearGuest: 'Clear all numbers',
     discardChanges: 'Discard changes',
     importButton: 'Import from PND 90/91 (PDF)',
     importReading: 'Reading file…',

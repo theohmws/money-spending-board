@@ -196,6 +196,7 @@ export const useAuthSession = (
     onAuthEmailChange,
     onAuthPasswordChange,
     toggleAuthMode,
+    setAuthMode,
     submitAuth,
     signInWithOAuth,
     signOut,

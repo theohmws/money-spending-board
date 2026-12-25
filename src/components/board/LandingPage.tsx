@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -73,6 +75,12 @@ export const LandingPage = ({
             {t.landingSignIn}
           </Button>
         </div>
+        <Link
+          href="/tax/"
+          className="mt-3 inline-flex h-11 items-center text-sm font-medium text-primary underline underline-offset-4"
+        >
+          {t.landingTaxLink}
+        </Link>
       </div>
 
       {visibleStats.length > 0 && (
