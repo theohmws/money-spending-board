@@ -7,6 +7,7 @@ import type { BoardSupabaseClient } from '@/hooks/useAuthSession';
 import { useAuthSession } from '@/hooks/useAuthSession';
 import { useBoardSettings } from '@/hooks/useBoardSettings';
 import { useCategoryMeta } from '@/hooks/useCategoryMeta';
+import { useConnectedApps } from '@/hooks/useConnectedApps';
 import {
   IMPORT_SOURCES,
   useCreditCardImport,
@@ -54,6 +55,7 @@ const SOURCE_LABELS: Record<string, string | ((t: I18nDict) => string)> = {
   ktc_import: 'KTC',
   ios_shortcut: (t) => t.shortcutBadgeLabel,
   slip_ocr: (t) => t.slipBadgeLabel,
+  claude: 'Claude',
 };
 
 // Same order as the 50/30/20 label next to the cards.
@@ -103,6 +105,7 @@ export const useSpendingBoard = () => {
     t
   );
   const apiTokensSlice = useApiTokens(clientRefLocal, resolvedUserId, t);
+  const connectedApps = useConnectedApps(clientRefLocal, lang);
   const taxSlice = useTaxPlanner(
     clientRefLocal,
     resolvedUserId,
@@ -203,6 +206,7 @@ export const useSpendingBoard = () => {
     importRulesSlice.clear();
     boardSettingsSlice.clear();
     apiTokensSlice.clear();
+    connectedApps.clear();
     taxSlice.clear();
     moneyMapSlice.clear();
     moneyMapSharingSlice.clear();
@@ -217,6 +221,7 @@ export const useSpendingBoard = () => {
     importRulesSlice.clear,
     boardSettingsSlice.clear,
     apiTokensSlice.clear,
+    connectedApps.clear,
     taxSlice.clear,
     moneyMapSlice.clear,
     moneyMapSharingSlice.clear,
@@ -975,6 +980,9 @@ export const useSpendingBoard = () => {
     saveBadgeColors,
     badgeColorsError,
     badgeColors,
+
+    connectedApps,
+    locale,
 
     showApiTokens,
     openApiTokens,
