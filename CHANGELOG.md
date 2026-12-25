@@ -1,3 +1,10 @@
+# [1.21.0](https://github.com/theohmws/money-spending-board/compare/v1.20.0...v1.21.0) (2026-12-25)
+
+
+### Features
+
+* **tax:** add a public tax calculator and make the site findable ([4773a34](https://github.com/theohmws/money-spending-board/commit/4773a34222e18e4ec11fa1ffcff20dfe87509a37))
+
 # [1.20.0](https://github.com/theohmws/money-spending-board/compare/v1.19.0...v1.20.0) (2026-12-25)
 
 
