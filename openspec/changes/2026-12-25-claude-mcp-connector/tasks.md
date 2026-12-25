@@ -6,6 +6,6 @@
 - [x] "Connect Claude" on the Profile page
 - [x] Unit tests; server and limits run against a local Postgres and PostgREST
 - [x] Apply the migration
-- [ ] Deploy the function
+- [x] Deploy the function
 - [x] Turn on the OAuth server in the Supabase dashboard
 - [ ] Connect from Claude for real

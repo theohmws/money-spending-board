@@ -55,7 +55,7 @@ export const registerTransactionTools = (context: Context) => {
         limit: z.number().int().min(1).max(200).default(50),
         offset: z.number().int().min(0).default(0),
       }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ,
     },
     async (args) => {
       let query = supabase
@@ -102,7 +102,7 @@ export const registerTransactionTools = (context: Context) => {
           .default(1)
           .describe('How many months, counting back from `month`'),
       }),
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: READ,
     },
     async (args) => {
       const months = monthsEndingAt(
@@ -156,12 +156,7 @@ export const registerTransactionTools = (context: Context) => {
           .optional()
           .describe('YYYY-MM-DD, Gregorian. Defaults to today'),
       }),
-      annotations: {
-        readOnlyHint: false,
-        destructiveHint: false,
-        idempotentHint: false,
-        openWorldHint: false,
-      },
+      annotations: ADD,
     },
     async (args) => {
       const parsed = parsePayload(args);
@@ -228,12 +223,7 @@ export const registerTransactionTools = (context: Context) => {
             'Marks the entry as checked. Only when the user says it is right'
           ),
       }),
-      annotations: {
-        readOnlyHint: false,
-        destructiveHint: true,
-        idempotentHint: true,
-        openWorldHint: false,
-      },
+      annotations: CHANGE,
     },
     async ({ reviewed, ...args }) => {
       const { data: current, error: readError } = await supabase
