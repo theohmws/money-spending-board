@@ -1,3 +1,10 @@
+## [1.23.1](https://github.com/theohmws/money-spending-board/compare/v1.23.0...v1.23.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ui:** keep the page still behind a dialog on iPhone ([f2bee18](https://github.com/theohmws/money-spending-board/commit/f2bee186ac8ca38eb7367729f29fff697ecb7fc5))
+
 # [1.23.0](https://github.com/theohmws/money-spending-board/compare/v1.22.0...v1.23.0) (2026-12-25)
 
 
