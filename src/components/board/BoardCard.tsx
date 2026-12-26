@@ -6,7 +6,9 @@ import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { usePublicStats } from '@/hooks/usePublicStats';
 import { useSpendingBoard } from '@/hooks/useSpendingBoard';
+import { useWhatsNew } from '@/hooks/useWhatsNew';
 import { AppConfig } from '@/utils/AppConfig';
+import { HAS_LOGGED_IN_KEY } from '@/utils/hasLoggedIn';
 import { goTo, takeConsentUrl } from '@/utils/oauthConsent';
 import { readTaxDraft } from '@/utils/taxDraft';
 
@@ -28,8 +30,7 @@ import { RatioModal } from './RatioModal';
 import { TaxPanel } from './TaxPanel';
 import { TransactionList } from './TransactionList';
 import { TrendChart } from './TrendChart';
-
-const HAS_LOGGED_IN_KEY = 'msb_has_logged_in';
+import { WhatsNewModal } from './WhatsNewModal';
 
 export const BoardCard = () => {
   const board = useSpendingBoard();
@@ -42,6 +43,10 @@ export const BoardCard = () => {
     board.clientRef,
     board.showLogin && !showAuth
   );
+
+  // Before the effect below, which marks this browser as signed in: that mark
+  // tells someone who already used the app from someone new.
+  const whatsNew = useWhatsNew(board.lang, board.showApp, hasInvite);
 
   // The landing page is for visitors who have never signed in on this
   // browser; returning users go straight to the sign-in form.
@@ -274,6 +279,7 @@ export const BoardCard = () => {
                   openImportSettings={board.openImportSettings}
                   openApiTokens={board.openApiTokens}
                   connectedApps={board.connectedApps}
+                  whatsNew={whatsNew}
                   canExportCsv={board.canExportCsv}
                   exportCsv={board.exportCsv}
                   lang={board.lang}
@@ -413,6 +419,11 @@ export const BoardCard = () => {
         selectBadgeColor={board.selectBadgeColor}
         saveBadgeColors={board.saveBadgeColors}
         badgeColorsError={board.badgeColorsError}
+      />
+      <WhatsNewModal
+        {...whatsNew}
+        locale={board.locale}
+        closeLabel={board.t.closeLabel}
       />
       <ConnectClaudeModal
         {...board.connectedApps}

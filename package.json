@@ -9,6 +9,7 @@
     "dev": "next dev",
     "build": "node scripts/set-sw-cache-version.js && next build",
     "start": "next start",
+    "version": "node scripts/release-whats-new.js",
     "build-stats": "cross-env ANALYZE=true npm run build",
     "build-prod": "run-s clean build",
     "clean": "rimraf .next .swc out coverage",
@@ -121,7 +122,17 @@
           "npmPublish": false
         }
       ],
-      "@semantic-release/git",
+      [
+        "@semantic-release/git",
+        {
+          "assets": [
+            "CHANGELOG.md",
+            "package.json",
+            "package-lock.json",
+            "src/utils/whatsNew.json"
+          ]
+        }
+      ],
       "@semantic-release/github"
     ]
   }

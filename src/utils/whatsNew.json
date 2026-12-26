@@ -1,0 +1,74 @@
+{
+  "unreleased": [
+    {
+      "th": "ดูว่าแอปมีอะไรใหม่ได้หลังอัปเดต และเปิดดูย้อนหลังได้ที่หน้าโปรไฟล์",
+      "en": "See what changed after each update, and look back at it any time from your Profile page."
+    }
+  ],
+  "releases": [
+    {
+      "version": "1.24.0",
+      "date": "2026-12-26",
+      "notes": [
+        {
+          "th": "ใช้รูปจากบัญชี Google เป็นรูปโปรไฟล์ได้",
+          "en": "Use your Google account photo as your profile picture."
+        }
+      ]
+    },
+    {
+      "version": "1.22.0",
+      "date": "2026-12-25",
+      "notes": [
+        {
+          "th": "เชื่อมต่อกับ Claude เพื่อดู จด และแก้ไขข้อมูลในแอปผ่านแชต",
+          "en": "Connect Claude to see, record and edit your data by chat."
+        }
+      ]
+    },
+    {
+      "version": "1.21.0",
+      "date": "2026-12-25",
+      "notes": [
+        {
+          "th": "มีหน้าคำนวณภาษีที่ใช้ได้โดยไม่ต้องมีบัญชี",
+          "en": "A tax calculator page that anyone can use without an account."
+        }
+      ]
+    },
+    {
+      "version": "1.20.0",
+      "date": "2026-12-25",
+      "notes": [
+        {
+          "th": "ให้คนในครอบครัวเปิดดูแผนที่เงินของคุณในแอปได้",
+          "en": "Let family members view your money map in the app."
+        }
+      ]
+    },
+    {
+      "version": "1.18.0",
+      "date": "2026-12-23",
+      "notes": [
+        {
+          "th": "กราฟรายจ่ายอ่านง่ายขึ้น และหน้าภาษีสั้นลง",
+          "en": "A clearer spending graph and a shorter tax page."
+        }
+      ]
+    },
+    {
+      "version": "1.17.0",
+      "date": "2026-12-23",
+      "notes": [
+        {
+          "th": "แผนที่เงิน ใช้จดว่าบัญชี ประกัน ทรัพย์สิน และหนี้อยู่ที่ไหนบ้าง",
+          "en": "Money map: keep track of where your accounts, policies, assets and debts are."
+        },
+        {
+          "th": "หน้าโปรไฟล์รวมการตั้งค่าทั้งหมดไว้ที่เดียว",
+          "en": "The Profile page now holds every setting in one place."
+        }
+      ]
+    }
+  ]
+}
