@@ -1,5 +1,10 @@
 {
-  "unreleased": [],
+  "unreleased": [
+    {
+      "th": "หน้าภาษีบอกว่าคุณอยู่ขั้นภาษีไหน แต่ละขั้นเสียภาษีเท่าไร และลดหย่อนเพิ่มอีกเท่าไรจะเสียภาษีน้อยลง",
+      "en": "The Tax page shows which tax bracket you're in, the tax in each bracket, and how much more in deductions would lower your tax."
+    }
+  ],
   "releases": [
     {
       "version": "1.25.0",
