@@ -1,3 +1,10 @@
+# [1.26.0](https://github.com/theohmws/money-spending-board/compare/v1.25.0...v1.26.0) (2026-12-26)
+
+
+### Features
+
+* **tax:** show how net income fills each tax bracket ([#68](https://github.com/theohmws/money-spending-board/issues/68)) ([78b51a6](https://github.com/theohmws/money-spending-board/commit/78b51a6247d067928be6a71347e7d707b8fb0a6e))
+
 # [1.25.0](https://github.com/theohmws/money-spending-board/compare/v1.24.0...v1.25.0) (2026-12-26)
 
 
