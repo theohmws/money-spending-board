@@ -226,6 +226,65 @@ export const progressiveTax = (net: number, brackets: TaxBracket[]) => {
   return { tax: Math.round(tax * 100) / 100, marginalRate };
 };
 
+export type BracketRow = {
+  lower: number;
+  upper: number | null; // null = no upper limit (top bracket)
+  rate: number;
+  amount: number; // part of net income that falls in this bracket
+  tax: number;
+  status: 'full' | 'current' | 'empty';
+};
+
+export type BracketBreakdown = {
+  rows: BracketRow[];
+  currentIndex: number;
+  // Net income still to go before the next bracket starts (null in the top
+  // bracket).
+  toNextBracket: number | null;
+  // Extra deductions that would bring net income down into the bracket
+  // below (null in the first bracket).
+  toLowerBracket: number | null;
+};
+
+// How net income fills each bracket. Net income on a bracket's upper limit
+// stays in that bracket: the next one starts at the first baht above it.
+export const bracketBreakdown = (
+  net: number,
+  brackets: TaxBracket[]
+): BracketBreakdown => {
+  const income = Math.max(0, net);
+  const lowers = brackets.map((_, i) => (i === 0 ? 0 : brackets[i - 1]!.upTo!));
+  const currentIndex = Math.max(
+    0,
+    brackets.findIndex(
+      (b, i) => income > lowers[i]! && income <= (b.upTo ?? Infinity)
+    )
+  );
+  const rows = brackets.map((b, i): BracketRow => {
+    const lower = lowers[i]!;
+    const amount = Math.max(0, Math.min(income, b.upTo ?? Infinity) - lower);
+    let status: BracketRow['status'] = 'empty';
+    if (i < currentIndex) status = 'full';
+    else if (i === currentIndex) status = 'current';
+    return {
+      lower,
+      upper: b.upTo,
+      rate: b.rate,
+      amount,
+      tax: Math.round(amount * b.rate * 100) / 100,
+      status,
+    };
+  });
+  const current = rows[currentIndex]!;
+  return {
+    rows,
+    currentIndex,
+    toNextBracket: current.upper === null ? null : current.upper - income,
+    toLowerBracket:
+      currentIndex === 0 ? null : Math.max(0, income - current.lower),
+  };
+};
+
 export const calculateThaiTax = (
   input: TaxInput,
   rules: TaxRules

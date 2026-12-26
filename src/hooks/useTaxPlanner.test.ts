@@ -82,6 +82,41 @@ describe('useTaxPlanner', () => {
     expect(result.current.summary.bracketLabel).toBe('อยู่ขั้นภาษี 10%');
   });
 
+  it('breaks the tax down by bracket with tips', () => {
+    const { client } = makeClient();
+    const { result } = render(client);
+    act(() => result.current.onIncomeOverrideChange('600000'));
+    const { brackets } = result.current;
+    // net 440k: 0-150k exempt, 150k at 5%, 140k at 10%
+    expect(brackets.netIncomeLabel).toBe('฿440,000');
+    expect(brackets.collapsedCount).toBe(4);
+    expect(brackets.rows.slice(0, 3).map((r) => r.taxLabel)).toEqual([
+      '฿0',
+      '฿7,500',
+      '฿14,000',
+    ]);
+    expect(brackets.rows[0]!.rateLabel).toBe('ยกเว้น');
+    expect(brackets.rows[1]!.rangeLabel).toBe('150,001 – 300,000');
+    expect(brackets.rows[2]!.status).toBe('current');
+    expect(brackets.rows[2]!.fillPct).toBe(70);
+    expect(brackets.rows[2]!.note).toBe(
+      'ใช้ไป 140,000 · เหลืออีก 60,000 ก่อนเข้าขั้น 15%'
+    );
+    expect(brackets.rows[7]!.rangeLabel).toBe('เกิน 5,000,000');
+    expect(brackets.tips).toEqual([
+      'ลดหย่อนเพิ่มทุก ฿1,000 ภาษีลด ฿100 (ขั้น 10%)',
+      'ลดหย่อนเพิ่มอีก ฿140,000 จะลงไปอยู่ขั้น 5%',
+    ]);
+  });
+
+  it('gives no tips while no tax is due', () => {
+    const { client } = makeClient();
+    const { result } = render(client);
+    act(() => result.current.onIncomeOverrideChange('200000'));
+    expect(result.current.brackets.tips).toEqual([]);
+    expect(result.current.brackets.collapsedCount).toBe(2);
+  });
+
   it('shows refund vs owed only once withholding is entered', () => {
     const { client } = makeClient();
     const { result } = render(client);

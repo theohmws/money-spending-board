@@ -81,6 +81,24 @@ export type TaxDict = {
   importNotForm: string;
   importPassword: string;
   importError: string;
+  bracketsTitle: string;
+  bracketsDesc: (net: string) => string;
+  exempt: string;
+  youAreHere: string;
+  rangeFrom: (lower: string) => string;
+  bracketFull: (amount: string) => string;
+  bracketUsed: (used: string, left: string, nextPct: number) => string;
+  bracketTop: (used: string) => string;
+  showAllBrackets: (count: number) => string;
+  hideBrackets: string;
+  colRange: string;
+  colRate: string;
+  colAmount: string;
+  colTax: string;
+  totalTax: string;
+  withheldShort: string;
+  tipPerThousand: (saved: string, pct: number) => string;
+  tipLower: (amount: string, pct: number) => string;
   deductions: Record<Exclude<DeductionId, 'spouse'>, string>;
 };
 
@@ -135,6 +153,29 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
       'ไฟล์นี้ไม่ใช่ ภ.ง.ด.90/91 จากระบบยื่นภาษีออนไลน์ของกรมสรรพากร',
     importPassword: 'ไฟล์นี้มีรหัสผ่าน กรุณาใช้ไฟล์ที่ไม่มีรหัสผ่าน',
     importError: 'อ่านไฟล์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+    bracketsTitle: 'ขั้นบันไดภาษี',
+    bracketsDesc: (net) => `เงินได้สุทธิ ${net} ไล่ใส่ทีละขั้น`,
+    exempt: 'ยกเว้น',
+    youAreHere: 'อยู่ตรงนี้',
+    rangeFrom: (lower) => `เกิน ${lower}`,
+    bracketFull: (amount) => `เต็มขั้น ${amount}`,
+    bracketUsed: (used, left, nextPct) =>
+      `ใช้ไป ${used} · เหลืออีก ${left} ก่อนเข้าขั้น ${nextPct}%`,
+    bracketTop: (used) => `ใช้ไป ${used}`,
+    showAllBrackets: (count) => `ดูทุกขั้น (${count} ขั้น)`,
+    hideBrackets: 'ย่อ',
+    colRange: 'เงินได้สุทธิ',
+    colRate: 'อัตรา',
+    colAmount: 'เงินในขั้น',
+    colTax: 'ภาษี',
+    totalTax: 'ภาษีทั้งปี',
+    withheldShort: 'ถูกหัก ณ ที่จ่ายแล้ว',
+    tipPerThousand: (saved, pct) =>
+      `ลดหย่อนเพิ่มทุก ฿1,000 ภาษีลด ${saved} (ขั้น ${pct}%)`,
+    tipLower: (amount, pct) =>
+      `ลดหย่อนเพิ่มอีก ${amount} จะลงไปอยู่ขั้น ${
+        pct === 0 ? 'ยกเว้นภาษี' : `${pct}%`
+      }`,
     deductions: {
       socialSecurity: 'ประกันสังคม',
       providentFund: 'กองทุนสำรองเลี้ยงชีพ / กบข.',
@@ -206,6 +247,29 @@ export const TAX_I18N: Record<Lang, TaxDict> = {
       "This isn't a PND 90/91 from the Revenue Department's e-filing site.",
     importPassword: 'This file has a password. Please use one without.',
     importError: 'Could not read the file. Please try again.',
+    bracketsTitle: 'Tax brackets',
+    bracketsDesc: (net) => `Net income ${net}, filled bracket by bracket`,
+    exempt: 'Exempt',
+    youAreHere: 'You are here',
+    rangeFrom: (lower) => `over ${lower}`,
+    bracketFull: (amount) => `Full: ${amount}`,
+    bracketUsed: (used, left, nextPct) =>
+      `${used} used · ${left} left before the ${nextPct}% bracket`,
+    bracketTop: (used) => `${used} used`,
+    showAllBrackets: (count) => `Show all ${count} brackets`,
+    hideBrackets: 'Show less',
+    colRange: 'Net income',
+    colRate: 'Rate',
+    colAmount: 'In bracket',
+    colTax: 'Tax',
+    totalTax: 'Tax for the year',
+    withheldShort: 'Already withheld',
+    tipPerThousand: (saved, pct) =>
+      `Every ฿1,000 more in deductions cuts tax by ${saved} (${pct}% bracket)`,
+    tipLower: (amount, pct) =>
+      `${amount} more in deductions puts you in the ${
+        pct === 0 ? 'tax-free' : `${pct}%`
+      } bracket`,
     deductions: {
       socialSecurity: 'Social security',
       providentFund: 'Provident fund / GPF',

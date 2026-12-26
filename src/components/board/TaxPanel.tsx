@@ -2,6 +2,7 @@ import { Check, ChevronDown, FileUp, Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 
+import { TaxBracketCard } from '@/components/board/TaxBracketCard';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -62,6 +63,7 @@ export const TaxPanel = ({
   onWithheldChange,
   deductionRows,
   summary,
+  brackets,
   clearYear,
   discardChanges,
   isDirty,
@@ -131,28 +133,38 @@ export const TaxPanel = ({
       {/* Summary: the answer first. */}
       <Card>
         <CardContent className="flex flex-col gap-1">
-          <div className="text-sm text-muted-foreground">{tt.tax}</div>
-          <div className="text-3xl font-semibold tabular-nums">
-            {summary.taxLabel}
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-sm text-muted-foreground">{tt.tax}</div>
+              <div className="text-3xl font-semibold tabular-nums">
+                {summary.taxLabel}
+              </div>
+            </div>
+            {summary.showRefund && (
+              <div className="min-w-0 text-right">
+                <div className="text-sm text-muted-foreground">
+                  {summary.refundKind === 'refund' && tt.refund}
+                  {summary.refundKind === 'owe' && tt.owe}
+                  {summary.refundKind === 'even' && tt.even}
+                </div>
+                {summary.refundKind !== 'even' && (
+                  <div
+                    className={cn(
+                      'text-3xl font-semibold tabular-nums',
+                      summary.refundKind === 'owe'
+                        ? 'text-destructive'
+                        : 'text-primary'
+                    )}
+                  >
+                    {summary.refundLabel}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
           <div className="text-sm text-muted-foreground">
             {summary.bracketLabel} · {summary.effectiveRateLabel}
           </div>
-          {summary.showRefund && (
-            <div
-              className={cn(
-                'mt-2 rounded-lg px-3 py-2 text-sm font-medium',
-                summary.refundKind === 'owe'
-                  ? 'bg-destructive/10 text-destructive'
-                  : 'bg-primary/10 text-primary'
-              )}
-            >
-              {summary.refundKind === 'refund' && tt.refund}
-              {summary.refundKind === 'owe' && tt.owe}
-              {summary.refundKind === 'even' && tt.even}
-              {summary.refundKind !== 'even' && ` ${summary.refundLabel}`}
-            </div>
-          )}
           <div className="mt-3 flex flex-col gap-1.5 border-t pt-3">
             <Row label={tt.incomeTitle} value={summary.incomeLabel} />
             <Row label={tt.expense} value={`− ${summary.expenseLabel}`} />
@@ -164,6 +176,8 @@ export const TaxPanel = ({
           </div>
         </CardContent>
       </Card>
+
+      <TaxBracketCard tt={tt} brackets={brackets} summary={summary} />
 
       {!isGuest && (
         <Button
