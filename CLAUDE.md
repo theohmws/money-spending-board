@@ -46,7 +46,7 @@ CI (`.github/workflows/CI.yml`) runs on Node 20 for: `build-prod`, commitlint (o
 
 ## Architecture
 
-- **Routing**: App Router under `app/`. Three pages: `app/page.tsx` (the board), `app/tax/page.tsx` (`TaxCalculatorPage`, below) and `app/oauth/consent/page.tsx` (approving Claude, not indexed). A new public page also goes in `app/sitemap.ts`.
+- **Routing**: App Router under `app/`. Four pages: `app/page.tsx` (the board), `app/about/page.tsx` (`AboutPage`: the board's `LandingPage` at its own address, also for people who are signed in, opened from `ProfilePanel`; its sign-up and sign-in buttons go to `/?auth=signup` and `/?auth=signin`, and `BoardCard` opens that form; its canonical link is `/`, so it stays out of the sitemap), `app/tax/page.tsx` (`TaxCalculatorPage`, below) and `app/oauth/consent/page.tsx` (approving Claude, not indexed). A new public page also goes in `app/sitemap.ts`.
 - **SEO/metadata**: no `next-seo` — every route exports `metadata` (or `generateMetadata`) directly, per the native Metadata API. `app/layout.tsx` sets the site-wide defaults from `AppConfig`; `app/sitemap.ts`/`app/robots.ts` (both need `export const dynamic = 'force-static'` for static export) replace the old `next-sitemap` dependency. The production address is `SITE_URL` in `src/utils/siteUrl.ts` (canonical links, sitemap, robots, share images).
 - **Site chrome**: `src/templates/Main.tsx` (header/nav/footer, pulls title from `AppConfig`) is leftover boilerplate used only by its story and test; no page renders it. The board and `/tax` have their own headers.
 - **The board feature** (`app/page.tsx` → `BoardCard`):

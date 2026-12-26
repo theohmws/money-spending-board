@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { Alert } from '@/components/ui/alert';
@@ -33,6 +34,7 @@ import { TrendChart } from './TrendChart';
 import { WhatsNewModal } from './WhatsNewModal';
 
 export const BoardCard = () => {
+  const router = useRouter();
   const board = useSpendingBoard();
   const { themeTokens, goToTab, setAuthMode } = board;
   const [showAuthForm, setShowAuthForm] = useState(false);
@@ -93,6 +95,21 @@ export const BoardCard = () => {
     setAuthMode(returning ? 'signin' : 'signup');
     setShowAuthForm(true);
   }, [board.showApp, goToTab, setAuthMode]);
+
+  // The buttons on /about lead here with the form they ask for.
+  useEffect(() => {
+    const mode = new URLSearchParams(window.location.search).get('auth');
+    if (mode !== 'signin' && mode !== 'signup') return;
+    setAuthMode(mode);
+    setShowAuthForm(true);
+  }, [setAuthMode]);
+
+  // Leaving the board drops whatever is typed but not saved on the Tax tab.
+  const openAbout = () => {
+    // eslint-disable-next-line no-alert
+    if (board.tax.isDirty && !window.confirm(board.t.aboutUnsavedTax)) return;
+    router.push('/about/');
+  };
 
   // Signing out sends the user back to the landing page, so forget that they
   // have logged in before. Cleared before signing out so the effect above
@@ -289,6 +306,8 @@ export const BoardCard = () => {
                   palette={board.palette}
                   setPalette={board.setPalette}
                   signOut={handleSignOut}
+                  isOnline={board.isOnline}
+                  openAbout={openAbout}
                 />
               )}
             </main>
