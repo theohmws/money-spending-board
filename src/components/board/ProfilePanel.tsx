@@ -9,6 +9,7 @@ import {
   PieChart,
   Shapes,
   Smartphone,
+  Sparkles,
   Wallet,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -17,6 +18,7 @@ import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { useSpendingBoard } from '@/hooks/useSpendingBoard';
+import type { useWhatsNew } from '@/hooks/useWhatsNew';
 import { AppConfig } from '@/utils/AppConfig';
 import type { Palette } from '@/utils/BoardConfig';
 import { PALETTES } from '@/utils/BoardConfig';
@@ -47,7 +49,7 @@ type Props = Pick<
   | 'palette'
   | 'setPalette'
   | 'signOut'
->;
+> & { whatsNew: ReturnType<typeof useWhatsNew> };
 
 // Light-mode theme hue of each Tinysoy palette, shown as the swatch.
 const PALETTE_SWATCH: Record<Palette, string> = {
@@ -141,6 +143,7 @@ export const ProfilePanel = ({
   openImportSettings,
   openApiTokens,
   connectedApps,
+  whatsNew,
   canExportCsv,
   exportCsv,
   lang,
@@ -281,6 +284,15 @@ export const ProfilePanel = ({
           ))}
         </div>
       </Choice>
+    </Group>
+
+    <Group title={whatsNew.wt.group}>
+      <Row
+        icon={Sparkles}
+        title={whatsNew.wt.title}
+        value={AppConfig.version && `v${AppConfig.version}`}
+        onClick={whatsNew.openAll}
+      />
     </Group>
 
     <div className="flex flex-col gap-3">

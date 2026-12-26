@@ -1,3 +1,15 @@
+# [1.25.0](https://github.com/theohmws/money-spending-board/compare/v1.24.0...v1.25.0) (2026-12-26)
+
+
+### Bug Fixes
+
+* **pwa:** stop asking to update a page that is already the new version ([b38ec4b](https://github.com/theohmws/money-spending-board/commit/b38ec4ba951aebea87fce4d781afdac6a1936f79))
+
+
+### Features
+
+* show what's new after an update ([a591993](https://github.com/theohmws/money-spending-board/commit/a591993d1e245585848fec15858c35103f7998f0))
+
 # [1.24.0](https://github.com/theohmws/money-spending-board/compare/v1.23.2...v1.24.0) (2026-12-26)
 
 
