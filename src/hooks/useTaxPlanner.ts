@@ -12,6 +12,7 @@ import { clearTaxDraft, readTaxDraft, writeTaxDraft } from '@/utils/taxDraft';
 import { DEDUCTION_FIELDS, TAX_I18N } from '@/utils/taxI18n';
 import type { DeductionId } from '@/utils/thaiTax';
 import {
+  bracketBreakdown,
   calculateThaiTax,
   isDeductionAvailable,
   LATEST_RULES_YEAR,
@@ -354,6 +355,71 @@ export const useTaxPlanner = (
     setSaveState('saved');
   }, [clientRef, data, taxData, taxYear, userId]);
 
+  const brackets = useMemo(() => {
+    const b = bracketBreakdown(result.netIncome, rules.brackets);
+    const whole = (n: number) =>
+      Math.round(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+    const baht = (n: number) => `฿${whole(n)}`;
+    const ratePct = (rate: number) => Math.round(rate * 100);
+    const next = b.rows[b.currentIndex + 1];
+    const lowerRow = b.rows[b.currentIndex - 1];
+    const currentRate = ratePct(b.rows[b.currentIndex]!.rate);
+    return {
+      rows: b.rows.map((row) => {
+        let note: string | null = null;
+        let fillPct = 0;
+        if (row.status === 'full') {
+          note = tt.bracketFull(whole(row.amount));
+          fillPct = 100;
+        } else if (row.status === 'current') {
+          if (row.upper === null) {
+            note = tt.bracketTop(whole(row.amount));
+            fillPct = 100;
+          } else {
+            note = tt.bracketUsed(
+              whole(row.amount),
+              whole(row.upper - row.lower - row.amount),
+              ratePct(next?.rate ?? row.rate)
+            );
+            fillPct = (row.amount / (row.upper - row.lower)) * 100;
+          }
+        }
+        return {
+          key: String(row.lower),
+          rangeLabel:
+            row.upper === null
+              ? tt.rangeFrom(whole(row.lower))
+              : `${whole(row.lower === 0 ? 0 : row.lower + 1)} – ${whole(
+                  row.upper
+                )}`,
+          rateLabel: row.rate === 0 ? tt.exempt : `${ratePct(row.rate)}%`,
+          amountLabel: row.amount > 0 ? whole(row.amount) : '–',
+          taxLabel: row.amount > 0 ? baht(row.tax) : '–',
+          status: row.status,
+          fillPct,
+          note,
+        };
+      }),
+      // Collapsed view: brackets up to the current one plus the next.
+      collapsedCount: Math.min(b.rows.length, b.currentIndex + 2),
+      netIncomeLabel: baht(result.netIncome),
+      tips:
+        currentRate === 0
+          ? []
+          : [
+              tt.tipPerThousand(baht(10 * currentRate), currentRate),
+              ...(b.toLowerBracket !== null && lowerRow
+                ? [
+                    tt.tipLower(
+                      baht(Math.ceil(b.toLowerBracket)),
+                      ratePct(lowerRow.rate)
+                    ),
+                  ]
+                : []),
+            ],
+    };
+  }, [result.netIncome, rules.brackets, tt]);
+
   let refundKind: 'refund' | 'owe' | 'even' = 'even';
   if (result.refund > 0) refundKind = 'refund';
   else if (result.refund < 0) refundKind = 'owe';
@@ -385,7 +451,9 @@ export const useTaxPlanner = (
       showRefund: data.withheld > 0,
       refundKind,
       refundLabel: fmtMoney(Math.abs(result.refund)),
+      withheldLabel: fmtMoney(data.withheld),
     },
+    brackets,
     clearYear,
     discardChanges,
     isDirty,

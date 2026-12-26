@@ -1,4 +1,5 @@
 import {
+  bracketBreakdown,
   calculateThaiTax,
   isDeductionAvailable,
   progressiveTax,
@@ -23,6 +24,60 @@ describe('progressiveTax', () => {
 
   it('uses 35% above 5,000,000', () => {
     expect(progressiveTax(6_000_000, rules.brackets).marginalRate).toBe(0.35);
+  });
+});
+
+describe('bracketBreakdown', () => {
+  it('fills brackets in order and marks the current one', () => {
+    const b = bracketBreakdown(420_000, rules.brackets);
+    expect(b.currentIndex).toBe(2);
+    expect(b.rows.map((r) => r.status).slice(0, 4)).toEqual([
+      'full',
+      'full',
+      'current',
+      'empty',
+    ]);
+    expect(b.rows.map((r) => r.amount).slice(0, 4)).toEqual([
+      150_000, 150_000, 120_000, 0,
+    ]);
+    expect(b.rows.map((r) => r.tax).slice(0, 3)).toEqual([0, 7_500, 12_000]);
+    expect(b.toNextBracket).toBe(80_000);
+    expect(b.toLowerBracket).toBe(120_000);
+  });
+
+  it('adds up to the same tax as progressiveTax', () => {
+    [0, 99_999.5, 300_000, 640_321.75, 1_234_567, 6_000_000].forEach((net) => {
+      const total = bracketBreakdown(net, rules.brackets).rows.reduce(
+        (sum, r) => sum + r.amount * r.rate,
+        0
+      );
+      expect(Math.round(total * 100) / 100).toBeCloseTo(
+        progressiveTax(net, rules.brackets).tax,
+        2
+      );
+    });
+  });
+
+  it('keeps net income on a limit in the lower bracket', () => {
+    const b = bracketBreakdown(300_000, rules.brackets);
+    expect(b.currentIndex).toBe(1);
+    expect(b.toNextBracket).toBe(0);
+    expect(b.rows[2]!.status).toBe('empty');
+  });
+
+  it('starts in the first bracket with nothing to drop to', () => {
+    const b = bracketBreakdown(0, rules.brackets);
+    expect(b.currentIndex).toBe(0);
+    expect(b.rows[0]!.status).toBe('current');
+    expect(b.toLowerBracket).toBeNull();
+    expect(b.toNextBracket).toBe(150_000);
+  });
+
+  it('has no next bracket at the top', () => {
+    const b = bracketBreakdown(6_000_000, rules.brackets);
+    expect(b.currentIndex).toBe(7);
+    expect(b.toNextBracket).toBeNull();
+    expect(b.rows[7]!.amount).toBe(1_000_000);
   });
 });
 
