@@ -86,50 +86,27 @@ describe('ServiceWorkerRegistration', () => {
     expect(register).not.toHaveBeenCalled();
   });
 
-  it('does not show the update banner on the tab’s first controllerchange (initial control, not an update)', () => {
+  it('shows the update bar when another version is live', async () => {
     jest.replaceProperty(process.env, 'NODE_ENV', 'production');
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => ({ version: 'new' }) });
 
     render(<ServiceWorkerRegistration />);
-    fireControllerChange();
 
-    expect(screen.queryByText(/new version/i)).not.toBeInTheDocument();
+    expect(await screen.findByText(/มีเวอร์ชันใหม่/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'อัปเดต' })).toBeInTheDocument();
   });
 
-  it('shows an update banner on a later controllerchange during the same page load', () => {
+  it('stays silent when only the service worker changes', () => {
     jest.replaceProperty(process.env, 'NODE_ENV', 'production');
-
-    render(<ServiceWorkerRegistration />);
-    fireControllerChange(); // initial control — ignored
-    fireControllerChange(); // a real swap
-
-    expect(screen.getByText(/new version/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /reload/i })).toBeInTheDocument();
-  });
-
-  it('treats even the first controllerchange as a real update if the tab was already controlled on mount', () => {
-    jest.replaceProperty(process.env, 'NODE_ENV', 'production');
+    global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
     mockServiceWorker.controller = {};
 
-    render(<ServiceWorkerRegistration />);
+    const { container } = render(<ServiceWorkerRegistration />);
     fireControllerChange();
 
-    expect(screen.getByText(/new version/i)).toBeInTheDocument();
-  });
-
-  it('reloads the page when the reload button is clicked', () => {
-    jest.replaceProperty(process.env, 'NODE_ENV', 'production');
-    const reloadSpy = jest.fn();
-    Object.defineProperty(window, 'location', {
-      value: { ...window.location, reload: reloadSpy },
-      configurable: true,
-    });
-
-    render(<ServiceWorkerRegistration />);
-    fireControllerChange();
-    fireControllerChange();
-    fireEvent.click(screen.getByRole('button', { name: /reload/i }));
-
-    expect(reloadSpy).toHaveBeenCalled();
+    expect(container).toBeEmptyDOMElement();
   });
 
   describe('icon notice', () => {
