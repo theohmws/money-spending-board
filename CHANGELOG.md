@@ -1,3 +1,25 @@
+## [1.23.1](https://github.com/theohmws/money-spending-board/compare/v1.23.0...v1.23.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **ui:** keep the page still behind a dialog on iPhone ([f2bee18](https://github.com/theohmws/money-spending-board/commit/f2bee186ac8ca38eb7367729f29fff697ecb7fc5))
+
+# [1.23.0](https://github.com/theohmws/money-spending-board/compare/v1.22.0...v1.23.0) (2026-12-25)
+
+
+### Features
+
+* **claude:** connect Claude at the board's own address ([a9ff834](https://github.com/theohmws/money-spending-board/commit/a9ff834141d1b4d96e0251e08afa3528aca6ac0b))
+
+# [1.22.0](https://github.com/theohmws/money-spending-board/compare/v1.21.0...v1.22.0) (2026-12-25)
+
+
+### Features
+
+* **claude:** let Claude work with every part of the board ([24522db](https://github.com/theohmws/money-spending-board/commit/24522db591420b0fe1aef39e4645d0442c47ed97))
+* let Claude read and record transactions through a connector ([8498284](https://github.com/theohmws/money-spending-board/commit/849828418a00ac8e6b3c2a2c831c32fd8be7d1da))
+
 # [1.21.0](https://github.com/theohmws/money-spending-board/compare/v1.20.0...v1.21.0) (2026-12-25)
 
 

@@ -65,7 +65,9 @@ export const MoneyInput = ({
       <span
         className={cn(
           'pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground',
-          large ? 'text-3xl font-semibold' : 'text-sm'
+          large
+            ? 'text-3xl font-semibold'
+            : 'text-base [@media(min-width:768px)_and_(pointer:fine)]:text-sm'
         )}
       >
         ฿
@@ -85,7 +87,7 @@ export const MoneyInput = ({
         className={cn(
           'tabular-nums',
           large
-            ? 'h-16 pl-10 text-4xl font-semibold placeholder:text-muted-foreground/40 md:text-4xl'
+            ? 'h-16 pl-10 text-4xl font-semibold placeholder:text-muted-foreground/40 [@media(min-width:768px)_and_(pointer:fine)]:text-4xl'
             : 'pl-6',
           className
         )}

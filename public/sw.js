@@ -61,9 +61,13 @@ self.addEventListener('fetch', (event) => {
     // Request) ensures a truly offline network fails here instead of
     // silently resolving from the browser's HTTP disk cache.
     event.respondWith(
-      fetch(request.url, { cache: 'no-store' }).catch(() =>
-        caches.match('/offline.html'),
-      ),
+      fetch(request.url, { cache: 'no-store' })
+        // The browser rejects a followed redirect as the answer to a
+        // navigation (/oauth/consent -> /oauth/consent/), so hand it over.
+        .then((response) =>
+          response.redirected ? Response.redirect(response.url) : response,
+        )
+        .catch(() => caches.match('/offline.html')),
     );
     return;
   }

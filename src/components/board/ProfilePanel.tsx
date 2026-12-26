@@ -5,6 +5,7 @@ import {
   FileCog,
   LogOut,
   Map,
+  MessageCircle,
   PieChart,
   Shapes,
   Smartphone,
@@ -36,6 +37,7 @@ type Props = Pick<
   | 'openCategorySettings'
   | 'openImportSettings'
   | 'openApiTokens'
+  | 'connectedApps'
   | 'canExportCsv'
   | 'exportCsv'
   | 'lang'
@@ -138,6 +140,7 @@ export const ProfilePanel = ({
   openCategorySettings,
   openImportSettings,
   openApiTokens,
+  connectedApps,
   canExportCsv,
   exportCsv,
   lang,
@@ -204,6 +207,12 @@ export const ProfilePanel = ({
     </Group>
 
     <Group title={t.dataGroup}>
+      <Row
+        icon={MessageCircle}
+        title={connectedApps.ct.entryLabel}
+        description={connectedApps.ct.entryDesc}
+        onClick={connectedApps.open}
+      />
       <Row
         icon={FileCog}
         title={t.importSettingsEntryLabel}
