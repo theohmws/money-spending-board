@@ -1,3 +1,10 @@
+# [1.27.0](https://github.com/theohmws/money-spending-board/compare/v1.26.0...v1.27.0) (2026-12-26)
+
+
+### Features
+
+* **landing:** open the intro page at /about while signed in ([#70](https://github.com/theohmws/money-spending-board/issues/70)) ([7de0422](https://github.com/theohmws/money-spending-board/commit/7de04226137e2dbc8fba3fac7c52012dd21894de))
+
 # [1.26.0](https://github.com/theohmws/money-spending-board/compare/v1.25.0...v1.26.0) (2026-12-26)
 
 

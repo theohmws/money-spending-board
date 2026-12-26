@@ -1,11 +1,16 @@
 {
-  "unreleased": [
-    {
-      "th": "เปิดหน้าแนะนำแอปได้จากหน้าโปรไฟล์ หรือส่งลิงก์ /about ให้คนอื่นดูได้",
-      "en": "Open the page that introduces the app from your Profile page, or share it with the /about link."
-    }
-  ],
+  "unreleased": [],
   "releases": [
+    {
+      "version": "1.27.0",
+      "date": "2026-12-26",
+      "notes": [
+        {
+          "th": "เปิดหน้าแนะนำแอปได้จากหน้าโปรไฟล์ หรือส่งลิงก์ /about ให้คนอื่นดูได้",
+          "en": "Open the page that introduces the app from your Profile page, or share it with the /about link."
+        }
+      ]
+    },
     {
       "version": "1.26.0",
       "date": "2026-12-26",
