@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import type { PublicStats } from '@/hooks/usePublicStats';
 import type { useSpendingBoard } from '@/hooks/useSpendingBoard';
+import { cn } from '@/utils/cn';
 
 import { CountUp } from './CountUp';
 import { LandingDemo } from './LandingDemo';
@@ -14,6 +15,11 @@ type Props = Pick<
   't' | 'lang' | 'toggleLang' | 'themeTokens'
 > & {
   stats: PublicStats | null;
+  // Given when the visitor is signed in: replaces the sign-up and sign-in
+  // buttons with one that goes back to the app.
+  onOpenApp?: () => void;
+  // Hides those buttons until it's known which ones to show.
+  checkingSession?: boolean;
   onGetStarted: () => void;
   onSignIn: () => void;
 };
@@ -24,6 +30,8 @@ export const LandingPage = ({
   toggleLang,
   themeTokens,
   stats,
+  onOpenApp,
+  checkingSession = false,
   onGetStarted,
   onSignIn,
 }: Props) => {
@@ -49,8 +57,13 @@ export const LandingPage = ({
           <Button variant="outline" size="sm" onClick={toggleLang}>
             {lang === 'th' ? 'EN' : 'TH'}
           </Button>
-          <Button variant="ghost" size="sm" onClick={onSignIn}>
-            {t.landingSignIn}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onOpenApp ?? onSignIn}
+            className={cn(checkingSession && 'invisible')}
+          >
+            {onOpenApp ? t.landingOpenApp : t.landingSignIn}
           </Button>
         </div>
       </div>
@@ -62,18 +75,31 @@ export const LandingPage = ({
         <p className="mt-3 text-base leading-relaxed text-muted-foreground">
           {t.landingSubhead}
         </p>
-        <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-          <Button size="lg" onClick={onGetStarted} className="px-5">
-            {t.landingGetStarted}
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={onSignIn}
-            className="px-5"
-          >
-            {t.landingSignIn}
-          </Button>
+        <div
+          className={cn(
+            'mt-6 flex flex-col justify-center gap-2 sm:flex-row',
+            checkingSession && 'invisible'
+          )}
+        >
+          {onOpenApp ? (
+            <Button size="lg" onClick={onOpenApp} className="px-5">
+              {t.landingOpenApp}
+            </Button>
+          ) : (
+            <>
+              <Button size="lg" onClick={onGetStarted} className="px-5">
+                {t.landingGetStarted}
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={onSignIn}
+                className="px-5"
+              >
+                {t.landingSignIn}
+              </Button>
+            </>
+          )}
         </div>
         <Link
           href="/tax/"

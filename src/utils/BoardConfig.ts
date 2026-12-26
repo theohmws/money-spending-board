@@ -121,6 +121,10 @@ export type I18nDict = {
   landingSubhead: string;
   landingGetStarted: string;
   landingSignIn: string;
+  landingOpenApp: string;
+  aboutEntryLabel: string;
+  aboutEntryDesc: string;
+  aboutUnsavedTax: string;
   landingTaxLink: string;
   landingDemoTitle: string;
   landingDemoNote: string;
@@ -354,6 +358,11 @@ export const I18N: Record<Lang, I18nDict> = {
       'บอร์ดบันทึกรายรับรายจ่ายส่วนตัว แบ่งงบตามหลัก 50/30/20 ดูแนวโน้มการใช้จ่าย และนำเข้ารายการจากสลิปหรือใบแจ้งหนี้บัตรเครดิตได้ในไม่กี่ขั้นตอน',
     landingGetStarted: 'เริ่มใช้งานฟรี',
     landingSignIn: 'เข้าสู่ระบบ',
+    landingOpenApp: 'กลับเข้าแอป',
+    aboutEntryLabel: 'เกี่ยวกับแอป',
+    aboutEntryDesc: 'เปิดหน้าแนะนำแอป ส่งลิงก์ให้คนอื่นดูได้',
+    aboutUnsavedTax:
+      'ตัวเลขในหน้าภาษียังไม่ได้บันทึก ถ้าไปต่อตัวเลขที่แก้ไว้จะหาย ไปต่อไหม',
     landingTaxLink: 'ลองคำนวณภาษีฟรี ไม่ต้องสมัคร',
     landingDemoTitle: 'ดูตัวอย่างการใช้งานจริง',
     landingDemoNote: 'หน้าจอเดียวกับในแอป ใส่ข้อมูลสมมติไว้ให้ดู',
@@ -649,6 +658,11 @@ export const I18N: Record<Lang, I18nDict> = {
       'A personal income and expense board with a 50/30/20 budget split, spending trends, and quick imports from bank slips and credit-card statements.',
     landingGetStarted: 'Get started free',
     landingSignIn: 'Sign in',
+    landingOpenApp: 'Back to the app',
+    aboutEntryLabel: 'About this app',
+    aboutEntryDesc: 'Open the intro page, with a link you can share',
+    aboutUnsavedTax:
+      'Your changes on the Tax page aren’t saved and will be lost. Continue?',
     landingTaxLink: 'Try the free tax calculator, no sign-up',
     landingDemoTitle: 'See it in use',
     landingDemoNote: 'The same screens as the app, filled with made-up data',

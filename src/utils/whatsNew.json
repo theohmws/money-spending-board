@@ -1,5 +1,10 @@
 {
-  "unreleased": [],
+  "unreleased": [
+    {
+      "th": "เปิดหน้าแนะนำแอปได้จากหน้าโปรไฟล์ หรือส่งลิงก์ /about ให้คนอื่นดูได้",
+      "en": "Open the page that introduces the app from your Profile page, or share it with the /about link."
+    }
+  ],
   "releases": [
     {
       "version": "1.26.0",

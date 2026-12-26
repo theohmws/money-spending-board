@@ -30,17 +30,19 @@ const mockFrom = jest.fn((table: string) => {
     };
   }
   return {
-    select: jest.fn(() => ({
-      // Awaitable for single-order queries (api_tokens); chainable for the
-      // paged transactions query (.order().order().range()).
-      order: jest.fn(() =>
-        Object.assign(Promise.resolve({ data: [], error: null }), {
-          order: jest.fn(() => ({
-            range: jest.fn().mockResolvedValue({ data: [], error: null }),
-          })),
-        })
-      ),
-    })),
+    select: jest.fn(() =>
+      Object.assign(Promise.resolve({ data: [], error: null }), {
+        // Awaitable for single-order queries (api_tokens); chainable for the
+        // paged transactions query (.order().order().range()).
+        order: jest.fn(() =>
+          Object.assign(Promise.resolve({ data: [], error: null }), {
+            order: jest.fn(() => ({
+              range: jest.fn().mockResolvedValue({ data: [], error: null }),
+            })),
+          })
+        ),
+      })
+    ),
     insert: jest.fn(() => ({
       select: jest.fn().mockResolvedValue({ data: [], error: null }),
     })),
@@ -50,6 +52,11 @@ const mockFrom = jest.fn((table: string) => {
   };
 });
 
+const mockPush = jest.fn();
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mockPush }),
+}));
+
 jest.mock('@supabase/supabase-js', () => ({
   createClient: jest.fn(() => ({ auth: mockAuth, from: mockFrom })),
 }));
@@ -57,6 +64,7 @@ jest.mock('@supabase/supabase-js', () => ({
 describe('Index page', () => {
   beforeEach(() => {
     localStorage.clear();
+    window.history.replaceState(null, '', '/');
     jest.clearAllMocks();
     mockAuth.getSession.mockResolvedValue({ data: { session: null } });
   });
@@ -88,6 +96,28 @@ describe('Index page', () => {
         screen.getByText('รองรับ K PLUS, BBL และ TTB')
       ).toBeInTheDocument();
       expect(screen.queryByLabelText('อีเมล')).not.toBeInTheDocument();
+    });
+
+    it('should open the form that a button on /about asked for', async () => {
+      window.history.replaceState(null, '', '/?auth=signup');
+      render(<Index />);
+
+      expect(await screen.findByLabelText('อีเมล')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', { name: 'สมัครสมาชิก' })
+      ).toBeInTheDocument();
+    });
+
+    it('should open /about from the profile page', async () => {
+      mockAuth.getSession.mockResolvedValue({ data: { session: mockSession } });
+      render(<Index />);
+
+      fireEvent.click(await screen.findByRole('button', { name: 'โปรไฟล์' }));
+      fireEvent.click(
+        await screen.findByRole('button', { name: /เกี่ยวกับแอป/ })
+      );
+
+      expect(mockPush).toHaveBeenCalledWith('/about/');
     });
 
     it('should return to the landing page after signing out', async () => {

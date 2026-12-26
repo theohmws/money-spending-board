@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Download,
   FileCog,
+  Info,
   LogOut,
   Map,
   MessageCircle,
@@ -49,7 +50,8 @@ type Props = Pick<
   | 'palette'
   | 'setPalette'
   | 'signOut'
-> & { whatsNew: ReturnType<typeof useWhatsNew> };
+  | 'isOnline'
+> & { whatsNew: ReturnType<typeof useWhatsNew>; openAbout: () => void };
 
 // Light-mode theme hue of each Tinysoy palette, shown as the swatch.
 const PALETTE_SWATCH: Record<Palette, string> = {
@@ -153,6 +155,8 @@ export const ProfilePanel = ({
   palette,
   setPalette,
   signOut,
+  isOnline,
+  openAbout,
 }: Props) => (
   <div className="flex flex-col gap-6">
     <h1 className="text-xl font-semibold">{t.profileTitle}</h1>
@@ -292,6 +296,13 @@ export const ProfilePanel = ({
         title={whatsNew.wt.title}
         value={AppConfig.version && `v${AppConfig.version}`}
         onClick={whatsNew.openAll}
+      />
+      <Row
+        icon={Info}
+        title={t.aboutEntryLabel}
+        description={t.aboutEntryDesc}
+        onClick={openAbout}
+        disabled={!isOnline}
       />
     </Group>
 
