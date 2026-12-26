@@ -85,6 +85,29 @@ describe('useAuthSession', () => {
     );
   });
 
+  it.each([
+    [
+      'https://lh3.googleusercontent.com/a/abc=s96-c',
+      'https://lh3.googleusercontent.com/a/abc=s192-c',
+    ],
+    ['https://example.com/me.png', 'https://example.com/me.png'],
+    ['http://example.com/me.png', undefined],
+    [undefined, undefined],
+  ])('should read the account photo %s as %s', async (stored, expected) => {
+    mockAuth.getSession.mockResolvedValue({
+      data: {
+        session: {
+          user: { ...mockSession.user, user_metadata: { avatar_url: stored } },
+        },
+      },
+    });
+
+    const { result } = renderHook(() => useAuthSession(t, jest.fn()));
+
+    await waitFor(() => expect(result.current.session).not.toBeNull());
+    expect(result.current.session?.user.photoUrl).toBe(expected);
+  });
+
   it('should reject submitAuth with empty email/password', async () => {
     const onSessionResolved = jest.fn();
     const { result } = renderHook(() => useAuthSession(t, onSessionResolved));

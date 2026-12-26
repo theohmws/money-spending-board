@@ -173,6 +173,7 @@ export const registerSettingsTools = ({
           }),
           ...(args.avatar_color && {
             avatarColor: AVATAR_COLORS[AVATARS.indexOf(args.avatar_color)],
+            avatarSource: 'color',
           }),
         };
       }

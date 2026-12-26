@@ -15,6 +15,8 @@ export type RatioMap = Record<CategoryId, number>;
 export type Profile = {
   name: string;
   avatarColor: string;
+  // Unset means the account's own photo (Google), when it has one.
+  avatarSource?: 'photo' | 'color';
   monthlyIncome: string;
 };
 
