@@ -1,11 +1,16 @@
 {
-  "unreleased": [
-    {
-      "th": "ดูว่าแอปมีอะไรใหม่ได้หลังอัปเดต และเปิดดูย้อนหลังได้ที่หน้าโปรไฟล์",
-      "en": "See what changed after each update, and look back at it any time from your Profile page."
-    }
-  ],
+  "unreleased": [],
   "releases": [
+    {
+      "version": "1.25.0",
+      "date": "2026-12-26",
+      "notes": [
+        {
+          "th": "ดูว่าแอปมีอะไรใหม่ได้หลังอัปเดต และเปิดดูย้อนหลังได้ที่หน้าโปรไฟล์",
+          "en": "See what changed after each update, and look back at it any time from your Profile page."
+        }
+      ]
+    },
     {
       "version": "1.24.0",
       "date": "2026-12-26",
