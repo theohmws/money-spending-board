@@ -1,3 +1,10 @@
+## [1.23.2](https://github.com/theohmws/money-spending-board/compare/v1.23.1...v1.23.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **landing:** stop the counters flashing a negative number ([7281d8e](https://github.com/theohmws/money-spending-board/commit/7281d8e29812eff063b3bb080f75f8c376f62984))
+
 ## [1.23.1](https://github.com/theohmws/money-spending-board/compare/v1.23.0...v1.23.1) (2026-12-26)
 
 
