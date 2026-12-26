@@ -1,3 +1,10 @@
+# [1.24.0](https://github.com/theohmws/money-spending-board/compare/v1.23.2...v1.24.0) (2026-12-26)
+
+
+### Features
+
+* show the Google account photo as the profile picture ([3ed8ce7](https://github.com/theohmws/money-spending-board/commit/3ed8ce77c296e3b7100fe5dc61ac840ff281cdcd))
+
 ## [1.23.2](https://github.com/theohmws/money-spending-board/compare/v1.23.1...v1.23.2) (2026-12-26)
 
 
